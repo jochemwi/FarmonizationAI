@@ -3,7 +3,7 @@ include configs/$(CONFIG).env
 export CONFIG PLAYBOOK EMBEDDINGS
 
 clean:
-	sudo rm -rf output/* workspace/*
+	docker run --rm -v $(CURDIR)/output:/o -v $(CURDIR)/workspace:/w python:3.14-slim sh -c 'rm -rf /o/* /w/*'
 
 snapshot:
 	mkdir -p memory_snapshots/$(CONFIG)
