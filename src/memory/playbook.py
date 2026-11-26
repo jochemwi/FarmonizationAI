@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 DATA_DIR = Path(__file__).parent / "data"
-PLAYBOOK = DATA_DIR / "playbook.json"
+PLAYBOOK = Path(os.getenv("PLAYBOOK_FILE") or DATA_DIR / "playbook.json")
 
 # Per-run review queue the agent writes to (untracked, outside the memory folder)
 PROPOSALS = Path("/app/output/playbook_proposals.json")
