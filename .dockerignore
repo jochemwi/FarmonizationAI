@@ -17,6 +17,7 @@ docker-compose.yml
 literature/
 runs/
 tests/
+active_learning/
 
 .devcontainer/
 .github/
