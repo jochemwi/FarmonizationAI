@@ -1,4 +1,9 @@
+import json
+from pathlib import Path
+
 from src.constants import PLAYBOOK, EMBEDDINGS, VALIDATE_CMD
+
+QA_PLAYBOOK = Path("/app/qa_playbook.json")
 
 def build_prompt(run_id: str) -> str:
 
@@ -36,6 +41,16 @@ Lessons and corrections from earlier runs are stored in the playbook. Use {memor
 
 """
 
+    qa_text = QA_PLAYBOOK.read_text().strip() if QA_PLAYBOOK.exists() else ""
+    qa_entries = json.loads(qa_text or "[]")
+    qa_lessons = ""
+    if qa_entries:
+        qa_lessons = f"""Lessons from expert answers:
+These lessons come from expert answers to questions about earlier runs. Apply a lesson only when its when_to_use matches the data in front of you, and respect its limits. Otherwise ignore it.
+{json.dumps(qa_entries, indent=2)}
+
+"""
+
     return f"""Your task is described in /app/input/README.md. Read it first and follow it. Also read /app/data/target/harmonization_template/README.md fully.
 
 
@@ -54,7 +69,7 @@ Work through this checklist. Do not finish until every step is done.
 7. Never call bash with an empty command. Put your reasoning in your reply, not in a tool call.
 8. Before every tool call, write one or two sentences in your reply saying what you are about to do and why. After a result that changes your plan, say in one sentence what you learned. Do not leave your reply empty when you call a tool. Before you report any table as empty, check the Excel cell comments as well as the cell values.
 
-{icasa_search}{memory}Open questions:
+{icasa_search}{memory}{qa_lessons}Open questions:
 You have a tool log_question. No human answers during the run, so never wait for an answer. Use it instead of guessing silently when a numeric value from the input falls outside the MinVal/MaxVal of its ICASA variable (/app/data/target/harmonization_template/scheme/icasa_variable.csv). {search_rule}{log_start} one question per issue, not one per value. If several values in the same column are out of range in the same way (for example, they all look like cm instead of m), log one question about the whole column and apply your assumption to every matching value. Put the file, column, rows and value in context, and put the allowed range, what you will do instead and why in assumed_answer. Then continue immediately with that assumption. Do not log the same question twice. Do not log questions about values inside their range.
 
 """
