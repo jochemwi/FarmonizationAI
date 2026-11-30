@@ -2,20 +2,29 @@
 
 import json
 import subprocess
+import random
 from pathlib import Path
+
+from strategies import random_baseline
 
 ROOT = Path(__file__).resolve().parent
 REPO = ROOT.parent
 PLAYBOOK_DIR = ROOT / "playbooks"
 RESULTS_FILE = ROOT / "results" / "results.jsonl"
+TRAIN_FILE = ROOT / "data" / "train.json"
 
-STRATEGIES = ["random", "configs"]
+STRATEGIES = ["random"]  # add "configs" once it has a selector
+SELECTORS = {"random": random_baseline.select}
 BUDGET = 50  # expert answers per strategy
 ROUNDS = 5
 REPEATS = 1
 BASE_CONFIG = "icasa_playbook_embedding"  # config for the harness run in each round
 DRY_RUN = True  # only print the make commands, run nothing
 K = BUDGET // ROUNDS # questions per round
+
+def load_pool() -> list[str]:
+    """Return the ids of all training questions."""
+    return [record["ID"] for record in json.loads(TRAIN_FILE.read_text())]
 
 def qa_playbook(strategy: str, repeat: int) -> Path:
     """Return this strategy's Q&A playbook, created empty on first use."""
@@ -52,8 +61,13 @@ def main():
     for repeat in range(1, REPEATS + 1):
         for strategy in STRATEGIES:
             qa_path = qa_playbook(strategy, repeat)
+            pool = load_pool()
+            rng = random.Random(repeat)  # same repeat, same picks
             for round_nr in range(1, ROUNDS + 1):  # rounds must run in order
-                # later: select K questions and label them
+                selected = SELECTORS[strategy](pool, K, rng)
+                pool = [q for q in pool if q not in selected]  # never ask twice
+                print(strategy, repeat, round_nr, selected)
+                # later: label the selected questions
                 archive = run_harness(BASE_CONFIG, strategy, round_nr, qa_path, dry_run=DRY_RUN)
                 if archive is None:  # dry run: nothing to record
                     continue
@@ -63,6 +77,7 @@ def main():
                     "repeat": repeat,
                     "round": round_nr,
                     "config": BASE_CONFIG,
+                    "questions": selected,
                     "archive": str(archive.relative_to(REPO)),
                 })
 
