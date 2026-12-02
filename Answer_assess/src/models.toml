@@ -1,0 +1,6 @@
+# Paths are relative to this file. Set playbook = "" for no experience.
+playbook = "../assess-playbook/assessor-playbook.json"
+
+[assess]
+model = "gpt-6.1-sol"
+reasoning_effort = "high"

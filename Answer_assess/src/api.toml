@@ -1,0 +1,7 @@
+# Fill in your own API key and Responses API base URL.
+# Example:
+# api_key = "YOUR_API_KEY"
+# base_url = "https://api.example.com/v1"
+
+api_key = ""
+base_url = ""

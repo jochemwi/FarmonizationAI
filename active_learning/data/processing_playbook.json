@@ -1,0 +1,2071 @@
+[
+  {
+    "id": "p001",
+    "created": "2026-11-09",
+    "type": "reflection",
+    "status": "active",
+    "title": "Shifted spreadsheet rows in observation sections",
+    "keywords": [
+      "shifted_rows",
+      "source_alignment",
+      "soil_timeseries",
+      "dates"
+    ],
+    "when_to_use": "Several synthetic Excel observation rows omitted a leading cell, shifting plot IDs, dates, and layer boundaries into adjacent columns.",
+    "guidance": "Detect omitted leading cells from the row pattern before mapping, recover dates from the source row, and normalize soil boundaries together.",
+    "background": "The first validator runs found malformed dates and reversed or incomplete soil boundaries.",
+    "run_id": "c7471e017e91c4f925c2224ef49abe0b",
+    "outcome": "success"
+  },
+  {
+    "id": "p002",
+    "created": "2026-11-09",
+    "type": "reflection",
+    "status": "active",
+    "title": "Canonical crop vocabulary required",
+    "keywords": [
+      "crop_id",
+      "crop_code",
+      "genotype",
+      "vocabulary"
+    ],
+    "when_to_use": "Genotype records needed a crop identifier while the source only indicated synthetic wheat-like experiment data.",
+    "guidance": "Use the canonical Crop_codes vocabulary; the accepted wheat code for this package is WHT.",
+    "background": "The validator rejected the provisional WH value as an unknown crop code.",
+    "run_id": "c7471e017e91c4f925c2224ef49abe0b",
+    "outcome": "success"
+  },
+  {
+    "id": "p003",
+    "created": "2026-11-09",
+    "type": "reflection",
+    "status": "active",
+    "title": "Weather monthly row iteration",
+    "keywords": [
+      "weather_monthly",
+      "row_iteration",
+      "year"
+    ],
+    "when_to_use": "The dedicated monthly weather workbook contains a header followed by many observation rows.",
+    "guidance": "Iterate every row in the section data and map each monthly observation independently.",
+    "background": "Treating the section payload as one row produced list text in the year field and the validator rejected it.",
+    "run_id": "c7471e017e91c4f925c2224ef49abe0b",
+    "outcome": "success"
+  },
+  {
+    "id": "p008",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Workbook section offsets",
+    "keywords": [
+      "shifted_rows",
+      "source_alignment",
+      "workbook_sections",
+      "row_counts"
+    ],
+    "when_to_use": "Experiment workbook sections used a leading source row identifier that was omitted from the displayed section headers, while metadata sections used a different alignment.",
+    "guidance": "Use the workbook section marker and source row identifier to apply the correct positional offset per section, and verify section row counts before validation.",
+    "background": "The first rebuilt package lost or shifted planting, management, initial-layer, and observation values; the row-count audit exposed unexpectedly empty or undersized tables.",
+    "run_id": "a1f6c8d4a646696703d50bffb5522bec",
+    "outcome": "success"
+  },
+  {
+    "id": "p009",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Weather YYDDD and malformed numeric tokens",
+    "keywords": [
+      "weather_date",
+      "YYDDD",
+      "malformed_numeric",
+      "weather_daily"
+    ],
+    "when_to_use": "Weather files mixed YYDDD and YYYYDDD dates and contained numeric tokens with a trailing E.",
+    "guidance": "Normalize all weather dates to ISO format and strip a source trailing E only from numeric weather tokens before writing Weather_daily.",
+    "background": "The official validator rejected non-ISO dates and values such as 2.1738798649974735E.",
+    "run_id": "a1f6c8d4a646696703d50bffb5522bec",
+    "outcome": "success"
+  },
+  {
+    "id": "p010",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Skipping rows that fail a format check",
+    "keywords": [
+      "row_skipping",
+      "empty_table",
+      "column_offset",
+      "date_format"
+    ],
+    "when_to_use": "A source section failed date validation because its values sat in shifted columns.",
+    "guidance": "When a field fails a format check, first check whether the columns are shifted against the header and fix the alignment. Never skip or blank source rows or values to satisfy the validator. An empty table with matching source data is a bug even when the validator accepts it.",
+    "background": "The agent filtered out every row without an ISO date, so the target tables came out empty while the validator still passed.",
+    "run_id": "a1f6c8d4a646696703d50bffb5522bec",
+    "outcome": "failure"
+  },
+  {
+    "id": "p011",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Row count audit without real source column",
+    "keywords": [
+      "row_count_audit",
+      "empty_table",
+      "source_mapping",
+      "final_report"
+    ],
+    "when_to_use": "The checklist requires a row count and source file for every output table.",
+    "guidance": "Print the real source file or section for every table and list each 0-row table next to the section that should feed it. Do not report the audit as done until every empty table is filled or explained from the source.",
+    "background": "A syntax error led the agent to print a placeholder instead of the source file, and it then reported the audit as done while 22 tables were empty.",
+    "run_id": "a1f6c8d4a646696703d50bffb5522bec",
+    "outcome": "failure"
+  },
+  {
+    "id": "p012",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Parser change without regression check",
+    "keywords": [
+      "parser_offset",
+      "regression_check",
+      "row_counts"
+    ],
+    "when_to_use": "A shared section parser applied a positional offset that differed between section types.",
+    "guidance": "Decide the offset per section type once from the row pattern. After any parser change, re-count every output table and compare with the previous counts before continuing.",
+    "background": "The offset was changed about eight times and a late change shrank Genotypes and Harvest_events unnoticed, because only a few tables were re-counted.",
+    "run_id": "a1f6c8d4a646696703d50bffb5522bec",
+    "outcome": "failure"
+  },
+  {
+    "id": "p013",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "SADATid soil laboratory header",
+    "keywords": [
+      "SADATid",
+      "soil_layer_observations_timeseries",
+      "header_variant"
+    ],
+    "when_to_use": "DSSAT workbooks used both SADAT and SADATid header labels for the same dated soil laboratory section.",
+    "guidance": "Recognize both SADAT and SADATid source header variants when routing dated soil laboratory records to Soil_layer_observations_timeseries.",
+    "background": "The first build only recognized SADAT and produced 2 soil layer observation rows despite many source SADATid records.",
+    "run_id": "a04ddcc62c3d5fc13cc08e56ae0524bd",
+    "outcome": "success"
+  },
+  {
+    "id": "p014",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Shifted irrigation and fertilizer columns",
+    "keywords": [
+      "irrigation",
+      "fertilizer",
+      "column_layout",
+      "management_codes"
+    ],
+    "when_to_use": "Workbook management sections used different placeholder-column layouts around irrigation and fertilizer fields.",
+    "guidance": "Normalize management section fields by type and layout before mapping amounts, operations, and material codes.",
+    "background": "Irrigation amounts and operation codes, and some fertilizer cells, were initially assigned to the wrong target fields and failed numeric/code validation.",
+    "run_id": "a04ddcc62c3d5fc13cc08e56ae0524bd",
+    "outcome": "success"
+  },
+  {
+    "id": "p015",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Configuration observation storage",
+    "keywords": [
+      "configuration_storage",
+      "obs_reference",
+      "soil_profile_layers"
+    ],
+    "when_to_use": "The target scheme declares physical values in soil and initial configuration tables as observation references.",
+    "guidance": "Keep direct physical values in observation tables and leave configuration physical slots blank unless complete declared obs references are built.",
+    "background": "Direct numeric values in configuration fields failed final validation because those fields require obs references.",
+    "run_id": "a04ddcc62c3d5fc13cc08e56ae0524bd",
+    "outcome": "success"
+  },
+  {
+    "id": "p016",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Unused parent records",
+    "keywords": [
+      "unused_parent",
+      "soil_profile",
+      "weather_station"
+    ],
+    "when_to_use": "Source soil and weather libraries contained profiles and stations not selected by any canonical plot-season context.",
+    "guidance": "Only emit parent profiles and stations with a source-supported plot-season path; document unreferenced alternatives outside the final relational package.",
+    "background": "Final validation rejected unreferenced parent profiles and a weather station.",
+    "run_id": "a04ddcc62c3d5fc13cc08e56ae0524bd",
+    "outcome": "success"
+  },
+  {
+    "id": "p017",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover XML numbers from date-formatted amount cells",
+    "keywords": [
+      "Excel_numeric_format",
+      "irrig_amount_depth",
+      "UNAM"
+    ],
+    "when_to_use": "Irrigation amounts and crop nitrogen fields were numeric cells displayed by Excel as dates or midnight times.",
+    "guidance": "For numeric source definitions, recover the stored XML numeric value rather than interpreting Excel display formatting as a measurement type.",
+    "background": "Build conversion checks found 1900 dates and midnight strings where measured numeric amounts belonged. Raw worksheet XML retained the original numbers.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p018",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Dictionary target identities require CSV filenames",
+    "keywords": [
+      "Dictionary",
+      "target_file",
+      "unknown_target_variable"
+    ],
+    "when_to_use": "Dictionary mappings used table names without filename suffixes.",
+    "guidance": "Use the exact target filename, including .csv, in every Dictionary target_file identity.",
+    "background": "The official validator reported unknown_target_variable for otherwise correct target fields; appending .csv and explicit unreported source-unit metadata fixed the mappings.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p019",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Restore swapped irrigation amount and method columns",
+    "keywords": [
+      "IRVAL",
+      "IROP",
+      "swapped_columns"
+    ],
+    "when_to_use": "SYN04 irrigation rows placed IR method codes under the amount header and numeric amounts under the method header.",
+    "guidance": "Detect complementary numeric/code column swaps from both source definitions and value patterns before mapping irrigation events.",
+    "background": "A numeric conversion check exposed the swap; field definitions and source value types supported restoring amount and method without losing any events.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p020",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Missing horizon markers are not category codes",
+    "keywords": [
+      "master_horizon",
+      "dash_missing_marker"
+    ],
+    "when_to_use": "A DSSAT profile used a dash in its master-horizon field.",
+    "guidance": "Normalize documented missing markers before categorical mapping rather than treating them as horizon codes.",
+    "background": "Official validation rejected the dash as an unknown code; treating the source dash as missing preserved every layer and its other measurements.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p021",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair misplaced layer IDs before inferring boundaries",
+    "keywords": [
+      "initial_conditions_layer",
+      "misplaced_context_ID",
+      "layer_boundaries"
+    ],
+    "when_to_use": "SYN09 row52 carried context25 despite completing context16 layer sequence.",
+    "guidance": "Resolve a misplaced layer-context ID from the full source block before computing successive top boundaries.",
+    "background": "Official validation found reversed intervals in the following block; restoring row52 to16 preserved all values and yielded the supported20/40/65/90cm sequences.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p022",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "No-irrigation prose belongs at treatment grain",
+    "keywords": [
+      "irrigation_date",
+      "Rain-fed",
+      "treatment_grain"
+    ],
+    "when_to_use": "Source irrigation sections contained rain-fed and explicit no-irrigation statements instead of dated events.",
+    "guidance": "Store explicit no-irrigation statements as treatment summaries, not empty or invented dated irrigation events.",
+    "background": "Official validation rejected a prose date and an untimed empty event; zero seasonal irrigation with source comments retained the real information without fabricated event timing.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p023",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Inspect adjacent samples before repairing stale January years",
+    "keywords": [
+      "date_of_measurement",
+      "January_year",
+      "crop_season"
+    ],
+    "when_to_use": "Seven crop sample dates retained the previous year across December to January.",
+    "guidance": "Repair cross-year sample typos only when adjacent source chronology establishes the intended year, and preserve the original date.",
+    "background": "Official crop-season checks caught the out-of-season dates; neighboring14-day samples established the next year, and original dates were retained in evidence.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p024",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Audit populated source columns as well as row counts",
+    "keywords": [
+      "SW1D",
+      "SWLD",
+      "soil_water_by_layer"
+    ],
+    "when_to_use": "A dated soil row contained four SW layer values alongside nitrate and ammonium.",
+    "guidance": "Compare populated source variable cells with output coverage, because correct row counts can still hide omitted SW layer measurements.",
+    "background": "The package passed validation but a nonempty-cell completeness audit found SW values omitted; mapping them to soil_water_by_layer preserved the four measurements.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p025",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Source-key reconciliation can recover unmatched series aliases",
+    "keywords": [
+      "series_ID_104",
+      "series_ID_110",
+      "source_count_reconciliation"
+    ],
+    "when_to_use": "Six SYN10 observations used IDs104/110 with no metadata parents.",
+    "guidance": "Investigate every unmatched source measurement ID during count reconciliation and obtain an explicit identity decision rather than silently omitting the rows.",
+    "background": "The source-count audit exposed their omission; the human approved104 to4 and110 to10, and all six rows were restored with original IDs and proposed Dictionary mapping.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p026",
+    "created": "2026-11-10",
+    "type": "reflection",
+    "status": "active",
+    "title": "Do not infer KCl extraction from nitrogen concentration units",
+    "keywords": [
+      "nitrate_KCl",
+      "extraction_method",
+      "soil_nitrate_N_concentration"
+    ],
+    "when_to_use": "Dated source nitrate and ammonium concentrations reported ugN/g soil without an extraction method.",
+    "guidance": "Matching concentration units do not justify an extraction-specific variable when the source assay method is unknown.",
+    "background": "A semantic review caught an unsupported mapping to extraction-specific fields; method-unspecified proposed concentration fields retained the physical measurements.",
+    "run_id": "84b45fb244d5075757cec23c02955544",
+    "outcome": "success"
+  },
+  {
+    "id": "p183",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Normalize literal ISO date component widths",
+    "keywords": [
+      "ISO_date",
+      "PDATE",
+      "single_digit_day"
+    ],
+    "when_to_use": "The workbook contained planting date 2004-05-3.",
+    "guidance": "Normalize component widths without changing the source calendar date.",
+    "background": "The build parser stopped on the one-digit day. The parser was corrected to parse calendar components and emit 2004-05-03.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p184",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover numeric Excel serials by field context",
+    "keywords": [
+      "IRVAL",
+      "Excel_serial",
+      "numeric_cell_format"
+    ],
+    "when_to_use": "Irrigation and crop numeric cells were formatted as Excel dates or times.",
+    "guidance": "Use target numeric meaning to distinguish an Excel serial from a calendar date.",
+    "background": "Official writer errors exposed strings such as 1901-10-17 in numeric fields. The build now reverses Excel formatting only for numeric targets, preserving true calendar fields.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p185",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Dictionary targets require exact CSV identities",
+    "keywords": [
+      "Dictionary",
+      "target_file",
+      "target_code_display"
+    ],
+    "when_to_use": "Dictionary targets initially used bare table names.",
+    "guidance": "Construct Dictionary target identities from the exact official table filename and variable metadata.",
+    "background": "The official Dictionary writer rejected unknown targets. Target filenames were changed to Table.csv and new variable codes received explicit namespaces.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p186",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Preserve unregistered fertilizer method AP010",
+    "keywords": [
+      "AP010",
+      "FEACD",
+      "proposed_category"
+    ],
+    "when_to_use": "Source FEACD included AP010, absent from the registered field vocabulary.",
+    "guidance": "Preserve unknown method categories without inventing their agronomic meaning.",
+    "background": "The official writer rejected AP010. A namespaced package-local category preserves the source identifier with its unspecified operation explicitly documented.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p187",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Master horizon dash is not a category",
+    "keywords": [
+      "SLMH",
+      "master_horizon",
+      "dash_token"
+    ],
+    "when_to_use": "A selected soil layer supplied SLMH as a dash.",
+    "guidance": "Treat an unspecified horizon token as missing instead of inventing a horizon category.",
+    "background": "The official writer rejected the dash as an unknown horizon code. The output horizon is blank while the raw source token remains in provenance.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p188",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use field-specific fertilizer logical codes",
+    "keywords": [
+      "fert_applied",
+      "ICASA_logical_options",
+      "Yes_No"
+    ],
+    "when_to_use": "Fertilizer application flags used Y then 1 during the build.",
+    "guidance": "Consult the field-specific logical vocabulary rather than transferring codes from another field.",
+    "background": "The official writer rejected both; the official fertilizer logical vocabulary requires Yes and No, unlike the irrigation Y/N vocabulary.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p189",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Parse terminal E tokens without inventing exponents",
+    "keywords": [
+      "SYN02.WTH",
+      "terminal_E",
+      "SRAD",
+      "TMAX"
+    ],
+    "when_to_use": "SYN02.WTH numeric values ended in E without an exponent.",
+    "guidance": "Use corroborating source evidence for malformed numeric suffixes and retain the unexplained suffix in provenance.",
+    "background": "The official numeric writer rejected these tokens. Counterpart scenario values confirmed the mantissas and expected temperature offset; raw tokens were preserved and only the numeric mantissa stored.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p190",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Profile depth is an observation-backed configuration",
+    "keywords": [
+      "soil_depth",
+      "Soil_profiles",
+      "SLDP",
+      "observation_reference"
+    ],
+    "when_to_use": "Soil profile heading depth was initially written directly to Soil_profiles.soil_depth.",
+    "guidance": "Respect declared observation storage even for profile-heading depth.",
+    "background": "The official writer rejected a direct numeric configuration value. Depth was stored at profile scope in soil observations and selected through a complete-key reference.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p191",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair year rollover from actual series chronology",
+    "keywords": [
+      "date_of_measurement",
+      "January_rollover",
+      "Crop_observations_timeseries"
+    ],
+    "when_to_use": "Seven January crop observations carried the prior season year.",
+    "guidance": "Repair calendar typos from within-source chronology rather than deleting out-of-season measurements.",
+    "background": "The official final validator flagged dates outside the linked season. Adjacent fourteen-day series chronology and planting/harvest evidence supported advancing only the erroneous year, with raw dates recorded.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p192",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Prior DITY harvest decision had different evidence",
+    "keywords": [
+      "DITY1982",
+      "harvest_date",
+      "memory_scope",
+      "date_only_rows"
+    ],
+    "when_to_use": "A saved DITY1982 correction described date-only October rows.",
+    "guidance": "Reuse a prior decision only when its stated evidence conditions match the current records.",
+    "background": "Applying it to the current source caused official season errors because the current October rows contain real measurements. The correction was removed and current source-supported harvest dates retained.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p193",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Count reconciliation reveals misplaced layer ID",
+    "keywords": [
+      "SYN09",
+      "Initial_conditions_layer",
+      "misplaced_layer_ID",
+      "row52"
+    ],
+    "when_to_use": "There were 108 source initial layers but only 107 output rows.",
+    "guidance": "Investigate every lost layer count before consolidating duplicate keys.",
+    "background": "The source count audit found SYN09 row52 ID25 inside the ID16 layer block, duplicating the ID25 bottom layer and leaving ID16 incomplete. Row52 was assigned to ID16 with its original values and documented inference.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p194",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover duplicate summary ID using phenology and yield",
+    "keywords": [
+      "SYN10",
+      "summary_ID19",
+      "context22",
+      "Crop_observations_summary"
+    ],
+    "when_to_use": "SYN10 had a repeated summary ID19 and no summary for context22.",
+    "guidance": "Use several source correspondences to resolve a missing summary identity rather than merging distinct summaries.",
+    "background": "The source coverage audit showed the second ID19 row matched context22 on emergence, harvest and yield. The build repairs that row-specific association and preserves the raw identifier in comments.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p195",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Map by physical definition when source aliases differ",
+    "keywords": [
+      "CFWAD",
+      "TDAT",
+      "NOSLD",
+      "NHSLD",
+      "source_alias"
+    ],
+    "when_to_use": "Nonempty source columns were still explicitly excluded during the completeness audit.",
+    "guidance": "Match source definitions and chemical forms before relying on literal code similarity.",
+    "background": "The audit exposed TDAT tuber initiation, !CYAD tops fresh weight, and generic nitrate/ammonium layer observations. Exact fields TDAT, CFWAD, NOSLD and NHSLD restored the data without adding assay qualifiers.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p196",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Preserve annual DITY management register grain",
+    "keywords": [
+      "DITY_IRR",
+      "DITY_FERT",
+      "DITY_ORG",
+      "shared_register"
+    ],
+    "when_to_use": "The source explicitly named DITY annual IRR, FERT and ORG registers.",
+    "guidance": "Use explicit shared source management identities instead of manufacturing per-plot protocol copies.",
+    "background": "The source count audit found shared protocols initially repeated for all five cultivar contexts. The build now stores each annual source register once and links all represented plot-seasons to it.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p197",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Do not map total carbon into stable carbon",
+    "keywords": [
+      "ICSC",
+      "SAOC",
+      "initial_soil_total_organic_carbon",
+      "SYN08"
+    ],
+    "when_to_use": "SYN08 selected a dated organic-carbon campaign as an initial baseline.",
+    "guidance": "Keep total and stable organic-carbon pool identities separate even when units match.",
+    "background": "Definition inspection showed ICSC means stable carbon, not the reported total carbon. A fully documented proposed total-carbon baseline observation and configuration selector preserves the source protocol, dates and boundaries.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p198",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Preserve source adsorption scale basis",
+    "keywords": [
+      "SLADC",
+      "source_adsorption_scale",
+      "unitless"
+    ],
+    "when_to_use": "The spreadsheet SLADC definition states a dimensionless zero-to-one scale.",
+    "guidance": "Do not assign volume-per-mass units to a source-defined dimensionless coefficient.",
+    "background": "The semantic completeness audit found a mismatch with the existing volume-per-mass adsorption field. The source is now a documented proposed dimensionless field instead.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p199",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Select corroborated tuber fresh-weight endpoint",
+    "keywords": [
+      "SYN08:4",
+      "UYFAD",
+      "tuber_fresh_weight",
+      "endpoint_conflict"
+    ],
+    "when_to_use": "SYN08:4 final series cell reported 1.73 Mg/ha, but its summary and PULU counterpart reported17.3.",
+    "guidance": "Resolve a conflicting endpoint using matching source records without silently rescaling the entire growth curve.",
+    "background": "The competing-key audit identified the conflict. The corroborated endpoint17.3 Mg/ha was selected; the raw alternative and unresolved earlier curve discrepancy were documented.",
+    "run_id": "a7f816c48a64d455388294aee0033a2a",
+    "outcome": "success"
+  },
+  {
+    "id": "p200",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Initial-state code variants hid source layers",
+    "keywords": [
+      "SH2O",
+      "SNH4",
+      "SNO3",
+      "Initial_conditions_layer"
+    ],
+    "when_to_use": "Initial-layer count reconciliation initially found only56 output rows for100 distinct source layers.",
+    "guidance": "Recognize soil-state code variants by section purpose before counting or routing initial layers.",
+    "background": "The parser recognized ICH2O but ignored initial-condition sections using SH2O/SNH4/SNO3. Section-aware aliases restored every source layer.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p201",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Bracketed fresh-mass units need complete unit parsing",
+    "keywords": [
+      "Mg_fm_ha",
+      "tuber_fresh_weight",
+      "UYFAD"
+    ],
+    "when_to_use": "A duplicate endpoint comparison found17.3 versus17300 for matching tuber fresh-weight reports.",
+    "guidance": "Parse mass scale and basis annotations separately when converting Mg [fm]/ha to kg/ha.",
+    "background": "The source unit Mg [fm]/ha was not matched by a parser expecting Mg/ha. Supporting the bracketed basis restored the correct kg/ha values.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p202",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Do not invent biomass-carbon conversions",
+    "keywords": [
+      "dry_matter",
+      "carbon_conversion",
+      "TWAH"
+    ],
+    "when_to_use": "Review of harvest observations against the full units contract caught a0.40 factor in the build.",
+    "guidance": "A dry-weight field must stay dry weight unless both source meaning and target definition explicitly require carbon.",
+    "background": "The unsupported dry-matter-to-carbon conversion was removed and all affected observations were rebuilt from original dry-matter values.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p203",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Numbered soil-state columns are not crop variables",
+    "keywords": [
+      "NI1D",
+      "NH1D",
+      "SW1D",
+      "soil_layer_timeseries"
+    ],
+    "when_to_use": "Unmapped-code review found NI1D through NI4D, NH1D through NH4D and SW1D through SW4D.",
+    "guidance": "Expand numbered soil-layer columns at their actual soil observation grain instead of excluding them from a crop-series parser.",
+    "background": "The single wide dated soil-state row was expanded to four source-supported layer records; method-neutral water and proposed method-unspecified mineral-N fields preserved all12 values.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p204",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Separate workbook soil inventory needs its own observation scope",
+    "keywords": [
+      "SOIL06",
+      "Soils_sheet",
+      "inventory_layers"
+    ],
+    "when_to_use": "Source-file coverage review found a Soils sheet after library-based tables had already been populated.",
+    "guidance": "Read every workbook sheet and preserve parallel soil inventories without replacing independent configurations or merging incompatible layer systems.",
+    "background": "The SOIL06 workbook inventory was added as shared observations with its own intervals while preserving the independent library configuration.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p205",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Singleton observation groups are required links",
+    "keywords": [
+      "group_plot_season_ids",
+      "singleton_group",
+      "observation_reference"
+    ],
+    "when_to_use": "The complete official validator rejected blank group_plot_season_ids on individually scoped observations.",
+    "guidance": "An individual observation still needs its own plot-season in the required group link.",
+    "background": "Singleton groups were filled with the actual source plot-season ID and configuration references rebuilt with the complete key.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p206",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Initial scalar properties must be observation references",
+    "keywords": [
+      "Initial_conditions",
+      "residue_above_ground_wt",
+      "Storage"
+    ],
+    "when_to_use": "The official writer rejected direct residue mass in Initial_conditions.",
+    "guidance": "Inspect Storage metadata before writing configuration properties; direct numeric values belong in their declared observation sources.",
+    "background": "Actual initial scalar values were stored in soil observations and Initial_conditions selected the corresponding observation cells.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p207",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Normalize numeric primary-key representations",
+    "keywords": [
+      "numeric_primary_key",
+      "40_0",
+      "soil_boundaries"
+    ],
+    "when_to_use": "The official validator identified a duplicate soil observation key whose boundaries were40 and40.0.",
+    "guidance": "Canonicalize numeric key representations before constructing logical observation keys.",
+    "background": "Numeric key components were normalized before merging, retaining compatible property values in one record.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p208",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Rainfed declaration rows are not application events",
+    "keywords": [
+      "Rain-fed",
+      "Irrigation_events",
+      "no_irrigation"
+    ],
+    "when_to_use": "The official validator found irrigation rows with treatment IDs but no timing.",
+    "guidance": "Classify explicit no-irrigation source rows as treatment information, not dated applications.",
+    "background": "Raw rows said No irrigation was applied and Rain-fed; they became linked treatment declarations rather than fabricated event rows.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p209",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repeated comment headers can erase declarations",
+    "keywords": [
+      "repeated_headers",
+      "exclamation_header",
+      "Rain-fed"
+    ],
+    "when_to_use": "One rainfed declaration remained unclassified after checking a code-keyed row dictionary.",
+    "guidance": "Do not rely on a code-keyed dictionary to retain values from repeated comment-column headers.",
+    "background": "Repeated exclamation-mark headers had overwritten the cell containing Rain-fed; classification was changed to inspect the raw row cells.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p210",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Normalize unpadded ISO source dates",
+    "keywords": [
+      "planting_date",
+      "unpadded_ISO",
+      "SYN04:13"
+    ],
+    "when_to_use": "The official validator found a required planting date blank in SYN04:13.",
+    "guidance": "Recognize unpadded ISO dates before treating a required date as absent.",
+    "background": "The source value was2004-05-3 with whitespace; date normalization restored2004-05-03 without estimating a date.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p211",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover complementary irrigation amount-method swaps",
+    "keywords": [
+      "IRVAL",
+      "IROP",
+      "swapped_irrigation_columns"
+    ],
+    "when_to_use": "The official writer rejected irrigation_operation35.2.",
+    "guidance": "Repair amount-method swaps only when both source fields provide complementary numeric/code evidence.",
+    "background": "The source row placed an IR code in the amount column and a number in the operation column; complementary typed values were swapped back.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p212",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Dated campaigns require successive sampled boundaries",
+    "keywords": [
+      "SYN08",
+      "assay_campaign",
+      "sample_top_depth"
+    ],
+    "when_to_use": "Review of the SYN08 dated organic-carbon campaign found every sample assigned top depth0.",
+    "guidance": "Infer successive sampled tops within each campaign and context, resetting for a new date rather than making all samples start at zero.",
+    "background": "Assay layer bases15,30,60,100 were converted to successive intervals within that context and date.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p213",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use exact phenology code identities",
+    "keywords": [
+      "PLDAE",
+      "HDATE",
+      "TDAT",
+      "phenology_alias"
+    ],
+    "when_to_use": "Unmapped-source review showed PLDAE, HDATE and TDAT dates absent from summaries.",
+    "guidance": "Check the target code dictionary before creating aliases for source phenology dates.",
+    "background": "Unnecessary aliases to different codes were removed and exact target code identities used.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p214",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Harvest weight is not maturity weight",
+    "keywords": [
+      "TWAT",
+      "TWAH",
+      "TWAM",
+      "harvest_scope"
+    ],
+    "when_to_use": "Semantic review found source TWAT Total wt harvest mapped to TWAM.",
+    "guidance": "Preserve harvest versus maturity scope even when both targets share kg/ha.",
+    "background": "The mapping was corrected to TWAH, with tops-specific CWAH only for source-supported correspondence to final CWAD.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p215",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Apply authoritative factorial N schedules without losing P and K",
+    "keywords": [
+      "PULU0801",
+      "N0",
+      "FEAMN",
+      "factorial_N_schedule"
+    ],
+    "when_to_use": "Source-versus-treatment review found positive N in PULU treatments named N0.",
+    "guidance": "Use explicitly matched treatment-design evidence to resolve misassigned fertilizer rates, while retaining independently reported nutrient events.",
+    "background": "The prior human decision p099 and matched protocol were applied to the reported split dates; P/K events and raw N values were preserved.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p216",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Keep generated processing notes out of original comments",
+    "keywords": [
+      "source_comments",
+      "ai_comments",
+      "provenance_separation"
+    ],
+    "when_to_use": "Final provenance review found generated correction explanations concatenated into source_comments.",
+    "guidance": "Preserve original comments verbatim in source_comments and put transformation explanations in ai_comments.",
+    "background": "Generated human-decision, endpoint and unknown-code notes were separated into ai_comments before the final write.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p217",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Station source headers need field-specific aliases",
+    "keywords": [
+      "WST_LAT",
+      "WST_LONG",
+      "WST_ELEV",
+      "station_coordinates"
+    ],
+    "when_to_use": "The row-count review found populated station IDs but missing station coordinates.",
+    "guidance": "Do not assume daily-weather and station-metadata header codes match the same target-code naming convention.",
+    "background": "LAT/LONG/ELEV source header codes were mapped explicitly to WST_LAT/WST_LONG/WST_ELEV target fields.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p218",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Comment numbers may end with sentence punctuation",
+    "keywords": [
+      "environmental_factor",
+      "numeric_comment_token",
+      "EMRAD"
+    ],
+    "when_to_use": "The first comment-event build stopped on environmental value0.79 followed by a full stop.",
+    "guidance": "Separate numeric tokens from surrounding prose punctuation when parsing management comments.",
+    "background": "Terminal sentence punctuation was removed from numeric comment tokens without changing the reported factor.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p219",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Unknown application codes do not authorize invented methods",
+    "keywords": [
+      "AP010",
+      "FEACD",
+      "unknown_application_method"
+    ],
+    "when_to_use": "The official writer rejected fertilizer method AP010.",
+    "guidance": "Preserve an unregistered source category without inventing a standardized physical meaning.",
+    "background": "No registered meaning was established, so the event retained its date/nutrients/depth and the raw method code moved to processing provenance with the standardized method left unknown.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p220",
+    "created": "2026-11-11",
+    "type": "reflection",
+    "status": "active",
+    "title": "Derived monthly weather requires its own Dictionary relationships",
+    "keywords": [
+      "Weather_monthly",
+      "Dictionary",
+      "aggregation_mapping"
+    ],
+    "when_to_use": "Final source coverage review found432 monthly rows but no monthly source-to-target Dictionary mappings.",
+    "guidance": "When deriving an additional table from existing source variables, record each new source-to-target relationship and its aggregation rule rather than relying only on the daily mappings.",
+    "background": "Per-file SRAD/TMAX/TMIN/RAIN aggregation mappings and DATE-to-year/month grouping mappings were added; the official complete/final validator passed after the last output change.",
+    "run_id": "75bebe7025dd8e79eaaaa44a7df801b3",
+    "outcome": "success"
+  },
+  {
+    "id": "p228",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "UYFAD alias can suppress fresh tuber rows",
+    "keywords": [
+      "UYFAD",
+      "UYAD",
+      "tuber_fresh_weight"
+    ],
+    "when_to_use": "Observed UYFAD and UYAD source values did not appear under the fresh-tuber target.",
+    "guidance": "Resolve aliases against the exact target Code_Display before excluding an observed source field.",
+    "background": "The observed-field exclusion and source-count audit exposed an erroneous UYFAD-to-UYAD alias; restoring the canonical UYFAD target recovered 15 additional dated rows and missing values on existing rows.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p229",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover fractional serials from date-formatted numeric cells",
+    "keywords": [
+      "Excel_serial",
+      "fractional_day",
+      "date_formatted_numeric"
+    ],
+    "when_to_use": "Numeric biomass and nitrogen cells were formatted as Excel dates.",
+    "guidance": "When a numeric measurement is date-formatted, recover its complete Excel serial including the fractional day rather than truncating to the date.",
+    "background": "A source-format audit found 102 nonmidnight datetimes. The initial extraction had retained only their calendar dates; preserving full datetime values and converting them to Excel serials recovered the fractional numeric values.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p230",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Apply fertilizer oxide conversions only on stated oxide basis",
+    "keywords": [
+      "FEAMP",
+      "FEAMK",
+      "P2O5",
+      "K2O"
+    ],
+    "when_to_use": "SYN10 fertilizer source units explicitly reported P2O5 and K2O.",
+    "guidance": "Inspect each source unit for P2O5 or K2O before mapping FEAMP or FEAMK to elemental nutrients.",
+    "background": "The final unit audit found that these had initially been loaded as elemental amounts. Applying atomic-mass factors to only those oxide-labeled columns corrected P and K while leaving explicitly elemental columns unchanged.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p231",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Coalesce irrigation copies across ownership-linked exports",
+    "keywords": [
+      "Irrigation_events",
+      "irrig_amount_depth",
+      "duplicate_exports",
+      "ownership"
+    ],
+    "when_to_use": "Primary workbooks and PULU0801 repeated identical 40 mm applications under the same canonical contexts and dates.",
+    "guidance": "Establish whether same-key applications are duplicate exports or distinct additive records before summing amounts.",
+    "background": "The source overlap audit showed that additive event consolidation had doubled repeated export amounts. The build now coalesces cross-workbook copies while retaining their provenance.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p232",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Hidden workbook soil inventory can describe another experiment",
+    "keywords": [
+      "SOIL06",
+      "hidden_Soils_sheet",
+      "Soil_profile_layers"
+    ],
+    "when_to_use": "The Soils sheet inside SYN07.xlsx explicitly identified profile SOIL06.",
+    "guidance": "Use the explicit profile ID inside a workbook soil sheet rather than inferring ownership from the workbook filename.",
+    "background": "The observed-field completeness audit found its populated properties were excluded. Loading the sheet under its stated profile identity restored field observations and selected the four-layer SOIL06 configuration without dropping the alternative SOL observations.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p233",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Misplaced SYN09 layer ID must be repaired before intervals",
+    "keywords": [
+      "SYN09_row52",
+      "initial_conditions_layer",
+      "reversed_interval"
+    ],
+    "when_to_use": "SYN09 row52 carried context25 while completing the context16 layer block.",
+    "guidance": "Resolve a misplaced source layer-context ID before calculating successive top boundaries.",
+    "background": "The official validator exposed a 90-to-20 cm reversed interval. Restoring row52 to context16 using adjacent bases and its temperature-interval comment preserved all 100 unique initial-layer rows.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p234",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Calendar conflicts need corroboration rather than row omission",
+    "keywords": [
+      "emergence_date",
+      "January_year_rollover",
+      "harvest_operations_date"
+    ],
+    "when_to_use": "Several source emergence, January measurement and harvest dates contradicted linked crop seasons.",
+    "guidance": "Repair a conflicting crop date only from corroborating source timing and retain the original date evidence instead of dropping the observation.",
+    "background": "Official temporal checks identified the conflicts. Adjacent growth-series dates, final samples and the explicit calendar register supported specific day-month, year-rollover and harvest corrections; original evidence remained documented.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p235",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Soil depth is reference-backed configuration data",
+    "keywords": [
+      "Soil_profiles",
+      "soil_depth",
+      "Storage",
+      "observation_reference"
+    ],
+    "when_to_use": "A numeric soil depth was initially written directly in Soil_profiles.",
+    "guidance": "Inspect Storage before writing even apparently simple configuration properties such as soil depth.",
+    "background": "The official validator rejected the value because Storage declared an observation reference. The build now stores depth in shared soil observations and writes a complete profile selection reference.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p236",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Soil texture uses the field-specific canonical code",
+    "keywords": [
+      "SLTX",
+      "soil_texture",
+      "DSSAT_L",
+      "canonical_LO"
+    ],
+    "when_to_use": "The hidden soil inventory used DSSAT texture abbreviation L.",
+    "guidance": "Use the field-specific vocabulary code, not a similarly named list or the category description.",
+    "background": "The official validator rejected both the raw abbreviation and the description Loam. Other_codes.csv explicitly mapped DSSAT L to canonical LO, which passed.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p237",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Proposed Dictionary ontology identifiers require explanation",
+    "keywords": [
+      "ontology_link_requires_comments",
+      "Dictionary_ai_comments",
+      "proposed_identifier"
+    ],
+    "when_to_use": "Source-supported harvest variables were proposed to preserve organ and harvest scope.",
+    "guidance": "Explain every package-local proposed ontology identifier in Dictionary ai_comments.",
+    "background": "The official Dictionary validator required ai_comments for the proposed ontology identifiers. Adding explicit package-local proposal explanations corrected the metadata without changing measurements.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p238",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Weather_monthly can be completed from compatible daily source measurements",
+    "keywords": [
+      "Weather_monthly",
+      "SAMN",
+      "XAMN",
+      "NAMN",
+      "RTOT",
+      "complete_calendar_month"
+    ],
+    "when_to_use": "Weather_monthly remained header-only because no workbook comments or weather files directly reported monthly records.",
+    "guidance": "Before leaving a summary table empty, check whether complete real source measurements support its exact declared aggregation, while clearly distinguishing derived summaries from directly reported observations.",
+    "background": "The follow-up source review compared the exact monthly target definitions with real daily measurements. Complete calendar-day groups supported 432 station-month rows containing mean SRAD, mean TMAX, mean TMIN and total RAIN. Dictionary and row comments explicitly label the values as derived, and the official validator passed.",
+    "run_id": "d97ccc18cd7c0fb16da4335690705255",
+    "outcome": "success"
+  },
+  {
+    "id": "p239",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Audit populated irrigation depths, not event dates alone",
+    "keywords": [
+      "irrig_amount_depth",
+      "IRVAL",
+      "missing_measurements"
+    ],
+    "when_to_use": "The irrigation parser used a nonexistent shorthand target instead of irrig_amount_depth.",
+    "guidance": "Compare populated source measurements with populated target fields; row counts alone cannot detect silently omitted irrigation depths.",
+    "background": "A source-value completeness review found 495 dated events without their reported depths. The build was corrected to use IRVAL/irrig_amount_depth and seasonal totals were rebuilt.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p240",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Normalize swapped SYN04 irrigation cells",
+    "keywords": [
+      "SYN04",
+      "IRVAL",
+      "IROP",
+      "swapped_columns"
+    ],
+    "when_to_use": "SYN04 IRVAL cells held IR operation codes while IROP cells held depths.",
+    "guidance": "Repair consistently exchanged numeric/code source columns from source types before mapping or aggregation.",
+    "background": "After restoring amounts, the total calculation exposed nonnumeric IR004/IR001 values. Source rows consistently swapped the two columns; the parser normalized them and retained originals in comments.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p241",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Reconcile auxiliary rows field by field",
+    "keywords": [
+      "context_ownership",
+      "blank_auxiliary_cells",
+      "genotype_name"
+    ],
+    "when_to_use": "Ownership-linked PULU rows had blank metadata, cultivar and phenology cells alongside complementary canonical values.",
+    "guidance": "Select complementary source values field by field rather than replacing a populated canonical row with a sparse auxiliary row.",
+    "background": "A completeness review found missing genotype names and lost complementary summaries after whole-row selection. Nonblank ownership-linked values now supplement rather than erase canonical source fields, with the explicit cultivar register applied.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p242",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recognize all comment management syntaxes",
+    "keywords": [
+      "Soil_preparation",
+      "Environmental_modification",
+      "comment_formats"
+    ],
+    "when_to_use": "Comments used Soil preparation, undated environmental radiation protocols and paired maximum/minimum-temperature operations.",
+    "guidance": "Compare comment record counts with reconstructed management records; a parser matching only one label can miss a whole management type.",
+    "background": "Table counts found tillage empty and environmental records below the 15 source comments. Parsing was expanded for each source syntax and source-supported entire-season timing.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p243",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use existing TUNA for the exact tissue aggregate",
+    "keywords": [
+      "TUNA",
+      "CNAM",
+      "tuber_stem_leaf_N"
+    ],
+    "when_to_use": "Harvest comments reported nitrogen in tubers, stems and leaves.",
+    "guidance": "Search definitions and tissue scope for an exact existing variable before using a narrower field or proposing a duplicate.",
+    "background": "A semantic review found tops-only CNAM was not equivalent and that a proposed duplicate was unnecessary because TUNA already covers the exact aggregate. The build now uses tuber_stem_leaf_N.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p244",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair repeated summary identity using phenology",
+    "keywords": [
+      "SYN10",
+      "summary_row179",
+      "duplicate_summary_ID"
+    ],
+    "when_to_use": "SYN10 summary row179 repeated context19 and left context22 without a summary.",
+    "guidance": "Investigate missing per-context coverage before consolidating duplicate IDs; phenology can establish that the rows represent distinct source contexts.",
+    "background": "The per-context count review found only 98 summaries. Emergence, harvest and endpoint evidence identified row179 as context22; preserving it under that identity yielded 99 summaries, matching source availability.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p245",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use same-context boundaries for embedded soil measurements",
+    "keywords": [
+      "NI1D",
+      "NH1D",
+      "SW1D",
+      "soil_layer_grain"
+    ],
+    "when_to_use": "SYN06 NI1D/NH1D/SW1D numbered soil fields appeared within a crop observation section.",
+    "guidance": "Route numbered soil fields by measurement object and actual layer grain instead of excluding them from a crop-only parser.",
+    "background": "The excluded-variable audit found genuine dated soil values missing. The parser expanded their four same-context initialization layers into soil timeseries using NOSLD, NHSLD and SWLD.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p246",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover numeric source cells with Excel date formatting",
+    "keywords": [
+      "root_dry_weight",
+      "Excel_serial",
+      "numeric_date_format"
+    ],
+    "when_to_use": "Some biomass and irrigation amounts loaded as Excel date/time representations.",
+    "guidance": "Use the physical target type to distinguish Excel-formatted numeric serials from actual calendar dates.",
+    "background": "Official validation rejected a root-weight value formatted as a 1901 date. Numeric fields now reverse Excel formatting with the appropriate serial conversion rather than treating the value as a measurement date.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p247",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Normalize numeric depth key serialization",
+    "keywords": [
+      "me_soil_layer_top_depth",
+      "numeric_key_serialization",
+      "duplicate_logical_key"
+    ],
+    "when_to_use": "Equivalent depths were serialized as 40 and 40.0 in observation aggregation keys.",
+    "guidance": "Canonicalize numeric key serialization before consolidating observations or constructing references.",
+    "background": "Official validation detected duplicate logical soil keys. Numeric key components were normalized without changing their physical boundaries.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p248",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair the layer context before constructing intervals",
+    "keywords": [
+      "SYN09",
+      "row52",
+      "misplaced_layer_context"
+    ],
+    "when_to_use": "SYN09 row52 contained context25 although it completed context16’s fourth-layer sequence.",
+    "guidance": "Resolve a misplaced source context ID before calculating layer boundaries; do not patch the resulting reversed interval.",
+    "background": "Official validation found a reversed 90-to-20 interval. The source ID was repaired before successive tops were calculated, preserving both full four-layer sequences.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p249",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Consolidate fertilizer materials at declared event grain",
+    "keywords": [
+      "Fertilization_events",
+      "material_grain",
+      "elemental_nutrient_sum"
+    ],
+    "when_to_use": "Multiple fertilizer material lines shared treatment and date keys.",
+    "guidance": "Consolidate same-event material lines using compatible additive nutrients, never by treating nutrient sums as product mass.",
+    "background": "Official validation reported duplicate fertilizer event keys. Additive elemental nutrients were summed at target grain, while source material codes and original evidence were retained in comments.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p250",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Select ownership-linked management exports once",
+    "keywords": [
+      "Irrigation_events",
+      "ownership_register",
+      "duplicate_exports"
+    ],
+    "when_to_use": "Canonical and auxiliary workbooks repeated irrigation applications for the same owned contexts.",
+    "guidance": "Establish ownership and duplicate-export status before summing same-key management records.",
+    "background": "Official validation found duplicate event keys. The explicitly owning management register was selected and 25 repeated canonical exports were retained as lineage instead of being added again.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p251",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Check exact mass aliases and reported units",
+    "keywords": [
+      "UYFAD",
+      "UYAFD",
+      "Mg_per_ha",
+      "kg_per_ha"
+    ],
+    "when_to_use": "The parser mistakenly aliased UYFAD to nonexistent UYAFD and initially retained reported Mg/ha magnitudes.",
+    "guidance": "Verify exact target codes and source mass basis together; similar aliases and compatible-looking magnitudes can silently lose or mis-scale measurements.",
+    "background": "The excluded-variable and source-unit reviews caught lost fresh-weight values and missing scaling. Exact UYFAD mappings and reported Mg/ha/t/ha-to-kg/ha conversions restored structured data.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p252",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Follow the explicit soil-library register",
+    "keywords": [
+      "IAHM000001",
+      "LIBM000001",
+      "IB00000009",
+      "profile_crosswalk"
+    ],
+    "when_to_use": "IAHM000001 was initially associated with the unrelated LIBM fine-sand profile.",
+    "guidance": "Use explicit profile-register relationships, not physical similarity or a convenient library entry, to select profile observations.",
+    "background": "The profile provenance review found the supplied counterpart register instead links the source documentation identity to IB00000009. The build corrected the library selection while retaining the original workbook profile ID.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p253",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Restrict weather lineage to selected source files",
+    "keywords": [
+      "weather_scenario",
+      "selected_file_lineage",
+      "source_exclusion"
+    ],
+    "when_to_use": "Dictionary and provenance originally listed all weather files despite selecting only baseline records.",
+    "guidance": "Construct provenance from the selected measurement records rather than all files visited by a parser.",
+    "background": "The source-file audit exposed unused scenarios and an unreferenced station as apparent contributors. Lineage now lists selected files, and unselected alternatives are explicitly excluded.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p254",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Require observed inputs for seasonal nutrient lineage",
+    "keywords": [
+      "FEAMP",
+      "FEAMK",
+      "conflicting_source_exclusion"
+    ],
+    "when_to_use": "Seasonal P/K Dictionary mappings were generated for a workbook with no reported P/K amounts.",
+    "guidance": "Generate aggregate lineage only for observed contributing variables, not every potential column in a source header.",
+    "background": "Official validation found mapped/excluded conflicts. Aggregate mappings are now emitted only when the workbook contributes actual nutrient measurements.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p255",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Inspect monthly rainfall input identity",
+    "keywords": [
+      "Weather_monthly",
+      "precipitation",
+      "rainfall_total"
+    ],
+    "when_to_use": "Monthly records initially contained temperature/radiation averages but no rainfall totals.",
+    "guidance": "Use the populated field with the exact physical variable identity when deriving summaries from a schema containing similar names.",
+    "background": "A populated-field review found daily precipitation was stored in precipitation, while the aggregation used the blank rainfall field. The build now sums the correct daily variable.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p256",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Keep initialization carbon identity distinct from stable carbon",
+    "keywords": [
+      "SAOC",
+      "initial_soil_stable_C",
+      "predefined_target_required"
+    ],
+    "when_to_use": "The source selected a dated organic-carbon campaign for initialization, but the target configuration layer has no same-variable column.",
+    "guidance": "Do not substitute a different carbon pool to force a configuration reference; retain supported measurements and explicitly document a configuration-scope limitation.",
+    "background": "Official validation rejected adding existing SAOC to a new table scope. Real campaign observations remain in the registered soil table, and initialization comments preserve the protocol selection without coding total carbon as stable carbon.",
+    "run_id": "034c70c69603e128831cfec29747bd80",
+    "outcome": "success"
+  },
+  {
+    "id": "p257",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Dictionary proposal metadata must be complete",
+    "keywords": [
+      "Dictionary",
+      "target_code_display",
+      "source_unit"
+    ],
+    "when_to_use": "Official validator rejected missing source units and unnamespaced proposal codes.",
+    "guidance": "Declare full Dictionary metadata before registering proposed fields.",
+    "background": "Added explicit not-reported source-unit labels and complete namespaced proposal metadata and explanations.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p258",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Recover numeric XLSX payloads from accidental date styles",
+    "keywords": [
+      "TWAT",
+      "RWAD",
+      "Excel_date_style"
+    ],
+    "when_to_use": "Official validator encountered1904/1914 dates in dry-weight columns.",
+    "guidance": "For explicitly numeric measurement columns, recover numeric XML payloads rather than treating date styles as measured dates.",
+    "background": "Inspected cell styles and recovered exact numeric XML payloads while retaining original date-format artifacts in comments.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p259",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Trailing E weather numbers are not exponents",
+    "keywords": [
+      "trailing_E",
+      "SRAD",
+      "TMAX"
+    ],
+    "when_to_use": "Weather parsing failed on numeric tokens ending in E without exponent digits.",
+    "guidance": "Apply trailing-E repairs only to the documented malformed pattern and retain the source token.",
+    "background": "Reused prior human decision to strip only the invalid trailing E, preserve numeric prefixes and document raw tokens.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p260",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair reversed irrigation amount and operation cells by type",
+    "keywords": [
+      "IRVAL",
+      "IROP",
+      "SYN04"
+    ],
+    "when_to_use": "Official validator found an IR004 method code in an amount field.",
+    "guidance": "Use source definitions and unambiguous code/number types to repair cell reversal, not blind column assumptions.",
+    "background": "Source review found a consistently reversed SYN04 block; swapped only registered IR codes paired with numeric amounts and preserved originals.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p261",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Definition-backed exclamation headers contain real events",
+    "keywords": [
+      "SYN03",
+      "IRVAL",
+      "header_definition"
+    ],
+    "when_to_use": "Source-count review found SYN03 irrigation variables hidden under exclamation headers.",
+    "guidance": "Do not discard a column solely because its code header is an exclamation mark when its definition establishes a real variable.",
+    "background": "Mapped explicit Irrigation amount and Irrigation type code definitions and recovered the dated events.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p262",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Management statements are not dated irrigation applications",
+    "keywords": [
+      "irrig_applied",
+      "Irrigation_events",
+      "rainfed"
+    ],
+    "when_to_use": "Official validator rejected No irrigation was applied as an event date.",
+    "guidance": "Classify treatment statements separately from actual application events.",
+    "background": "Stored rain-fed and irrigated-without-event statements on irrigation treatments without fake event dates.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p263",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Singleton observations require an explicit represented scope",
+    "keywords": [
+      "group_plot_season_ids",
+      "singleton_scope"
+    ],
+    "when_to_use": "Official validator rejected blank group_plot_season_ids.",
+    "guidance": "A single represented plot-season still needs an explicit singleton group scope.",
+    "background": "Filled single-context observations and initial layers with the real anchor ID and regenerated references.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p264",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Canonicalize numeric components of source keys",
+    "keywords": [
+      "numeric_keys",
+      "me_soil_layer_top_depth"
+    ],
+    "when_to_use": "Official validator detected duplicate observation keys represented as15 and15.0.",
+    "guidance": "Normalize numeric keys before consolidating source records.",
+    "background": "Normalized numeric merge-key representations upstream and merged compatible same-grain records.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p265",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use explicit comment intervals rather than row order",
+    "keywords": [
+      "SYN09",
+      "Initial_conditions_layer",
+      "layer_boundaries"
+    ],
+    "when_to_use": "Official validator detected a90-to20cm inverted initial layer in SYN09.",
+    "guidance": "Source-stated intervals take precedence over incidental row ordering.",
+    "background": "Comments supplied65–90 and0–20cm boundaries; used those and consolidated an exact repeated65–90cm record without altering context IDs.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p266",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use field-specific canonical soil texture codes",
+    "keywords": [
+      "SLTX",
+      "LO",
+      "DSSAT_alias"
+    ],
+    "when_to_use": "Official validator rejected both L and the display label Loam.",
+    "guidance": "Use the field-specific canonical category code, not a display label or a legacy alias.",
+    "background": "Read Other_codes and used canonical LO with documented DSSAT alias L.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p267",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Unspecified horizon tokens are not horizon identities",
+    "keywords": [
+      "SLMH",
+      "master_horizon"
+    ],
+    "when_to_use": "Official validator rejected a hyphen master-horizon token.",
+    "guidance": "Do not interpret punctuation placeholders as master-horizon categories.",
+    "background": "Retained the hyphen in provenance and left the unknown horizon value missing.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p268",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair a broken metadata ID only with accepted correspondence",
+    "keywords": [
+      "SYN07",
+      "REF",
+      "local_context_id"
+    ],
+    "when_to_use": "Source metadata contained SYN07 #REF! without context7.",
+    "guidance": "A broken local ID needs explicit evidence and human-accepted provenance, not a fabricated context.",
+    "background": "Asked human, confirmed the unique downstream correspondence and preserved the inferred association and original error.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p269",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Preserve both rows when a repeated summary ID is misassociated",
+    "keywords": [
+      "SYN10",
+      "summary_row179",
+      "duplicate_context"
+    ],
+    "when_to_use": "Count reconciliation found two SYN10 summary rows19 and no22.",
+    "guidance": "Resolve a duplicate summary association using within-source date correspondence rather than averaging or dropping it.",
+    "background": "Human approved row179 association to22 after checking emergence and harvest against its planting and timeseries.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p270",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Unmatched series aliases can be source-supported IDs",
+    "keywords": [
+      "series_ID104",
+      "series_ID110",
+      "Plot_seasons"
+    ],
+    "when_to_use": "Official validator found SYN10 series IDs104 and110 without parents.",
+    "guidance": "Investigate orphan series IDs and retain every supported observation through explicit source-key reconciliation.",
+    "background": "Reused human mapping104→4 and110→10, retained all six samples and documented proposed alias mappings.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p271",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Unlinked source evidence must remain unlinked",
+    "keywords": [
+      "unmatched_context999",
+      "HIAD",
+      "raw_source_evidence"
+    ],
+    "when_to_use": "Official references failed for SYN01 context999 and SYN09 HIAD-only context999.",
+    "guidance": "Preserve unlinked evidence explicitly rather than assigning it to a plausible existing context.",
+    "background": "Reused human evidence-only decisions, preserving complete raw rows/values outside final relational tables without invented links.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p272",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Pad explicit ISO-like date text without locale reinterpretation",
+    "keywords": [
+      "PDATE",
+      "date_padding"
+    ],
+    "when_to_use": "Official validator rejected2004-05-3.",
+    "guidance": "Normalize explicit calendar components without swapping or guessing their meaning.",
+    "background": "Reused human normalization guidance to trim and zero-pad the stated year/month/day.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p273",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "SYN07 emergence repairs require inferred-status provenance",
+    "keywords": [
+      "SYN07",
+      "EDATE",
+      "PLDAE"
+    ],
+    "when_to_use": "Official validator found emergence before October planting.",
+    "guidance": "Document human-approved day/month repairs as inferred, not independently verified.",
+    "background": "Human approved November3/6 interpretations for the two specified dates and both repeated reports, with originals preserved.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p274",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Repair wrong January years from accepted sampling correspondence",
+    "keywords": [
+      "January_rollover",
+      "date_of_measurement"
+    ],
+    "when_to_use": "Official validator found seven January samples before establishment.",
+    "guidance": "Use source sampling-sequence evidence and explicit approval for year-rollover repairs.",
+    "background": "Human approved advancing only the year after checking neighbouring14-day sample sequences; kept originals and inference status.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p275",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Harvest management and final sampling can expose a copied date",
+    "keywords": [
+      "SYN10",
+      "HADAT",
+      "context13"
+    ],
+    "when_to_use": "Official validator found SYN10:13 final sample outside its management interval.",
+    "guidance": "Investigate cross-context copying before changing a final observation date.",
+    "background": "Human approved November2 harvest from its summary/final sample rather than neighbouring context10 October27.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p276",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Resolve source genotypes before creating parent records",
+    "keywords": [
+      "Genotypes",
+      "blank_cultivar",
+      "parent_creation"
+    ],
+    "when_to_use": "Final validator found unused genotype parents from early blank auxiliary cultivar reports.",
+    "guidance": "Consolidate same-context genotype evidence before parent creation rather than creating superseded blank parents.",
+    "background": "Looked up named cultivar evidence for the same canonical context before creating genotype rows.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p277",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Confirm source and target planting-depth units before converting",
+    "keywords": [
+      "PLDP",
+      "planting_depth",
+      "mm"
+    ],
+    "when_to_use": "Mapping review caught an unnecessary mm-to-cm conversion.",
+    "guidance": "Never apply a depth conversion merely because another soil-depth field uses centimetres.",
+    "background": "Confirmed both source and target PLDP use millimetres and retained original numeric depths.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p278",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Existing chemical amount already represents active ingredient",
+    "keywords": [
+      "CHAMT",
+      "chemical_applic_amount",
+      "active_ingredient"
+    ],
+    "when_to_use": "Field-definition review found an unnecessary proposed active-ingredient variable.",
+    "guidance": "Read the full target definition before proposing a physically equivalent variable.",
+    "background": "Mapped source active ingredient kg/ha directly to chemical_applic_amount whose definition explicitly covers active amount.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p279",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Convert oxide fertilizer bases separately from elemental records",
+    "keywords": [
+      "FEAMP",
+      "FEAMK",
+      "P2O5",
+      "K2O"
+    ],
+    "when_to_use": "Source-unit review found SYN10 P2O5 and K2O amounts had been loaded as elemental P/K.",
+    "guidance": "Preserve chemical basis when converting fertilizer amounts; do not apply oxide factors to already elemental data.",
+    "background": "Applied source-supported stoichiometric ratios from supplied atomic masses only to oxide-basis records and documented them.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p280",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Retain material identities at a consolidated fertilizer-event grain",
+    "keywords": [
+      "FECD",
+      "Fertilization_events",
+      "material_codes"
+    ],
+    "when_to_use": "Excluded-column review found observed FECD material codes with no standard event field.",
+    "guidance": "Consolidating event amounts must not erase source material identity or double-count repeated reports.",
+    "background": "Proposed material-code lists, retained material-specific source records in comments, and summed compatible same-event nutrients without treating repeated workbook reports as new applications.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p281",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Loaded soil worksheet values still need accurate source mappings",
+    "keywords": [
+      "SYN07",
+      "Soils_sheet",
+      "Dictionary_coverage"
+    ],
+    "when_to_use": "Excluded-column review found SYN07 Soils values loaded through profile logic but labeled excluded in Dictionary.",
+    "guidance": "Dictionary provenance must follow the actual source path even when another source-processing branch writes the values.",
+    "background": "Added exact workbook-to-observation/configuration mappings and preserved shared profile scope.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p282",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Soil site coordinates must not disappear with library metadata",
+    "keywords": [
+      "soil_site_latitude",
+      "soil_site_longitude"
+    ],
+    "when_to_use": "Source-code review found nonmissing soil LAT/LONG without target mappings.",
+    "guidance": "Retain explicit soil-site coordinates without substituting another entity coordinate.",
+    "background": "Stored reported site coordinates as shared observation-backed proposed profile properties, independently of plot/weather coordinates.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p283",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Preserve laboratory sample intervals and selected baseline purpose",
+    "keywords": [
+      "SYN08",
+      "SAOC",
+      "initial_organic_carbon_conc"
+    ],
+    "when_to_use": "Source review found successive SYN08 campaign bases represented as overlapping0-to-base samples.",
+    "guidance": "Keep measurement timing/layers and configuration purpose distinct when selecting initial organic-carbon evidence.",
+    "background": "Restored successive intervals and referenced the dated campaign for explicitly documented initialization baseline, without relabeling it stable carbon.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p284",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Use matched publication authority for PULU N schedules",
+    "keywords": [
+      "PULU0801",
+      "FEAMN",
+      "N0"
+    ],
+    "when_to_use": "Protocol comparison exposed copied positive N amounts in N0 and mismatched factor levels.",
+    "guidance": "Correct nutrient schedules only from explicitly matched governing evidence, never from yield trends.",
+    "background": "Reused explicit human publication-governed schedules by source ID, kept local dates and independent P/K events, and preserved originals.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p285",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "PULU treatment yields must not use an across-factor mean",
+    "keywords": [
+      "I20N135",
+      "I20N180",
+      "I20N225"
+    ],
+    "when_to_use": "Publication comparison identified three I2.0 values matching the Mean column.",
+    "guidance": "Keep treatment-specific yields separate from across-treatment statistics.",
+    "background": "Reused the human decision to write29.3/32.1/34.4Mg/ha consistently in summary and endpoint reports and preserve the originals.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p286",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Do not override an explicit organic event date with a header note",
+    "keywords": [
+      "OMDAT",
+      "OMFWT",
+      "OMAMT",
+      "DITY8101"
+    ],
+    "when_to_use": "Final annotation review found a generic OMDAT=PDATE header had overridden the actual DITY1982-04-19 date.",
+    "guidance": "A generic header note cannot override an explicit dated record, and fresh/dry masses must remain distinct.",
+    "background": "Preserved the explicit event date and mapped the actual40tonne fresh annotation separately from5000kg dry mass.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  },
+  {
+    "id": "p287",
+    "created": "2026-11-12",
+    "type": "reflection",
+    "status": "active",
+    "title": "Explain corroborated endpoint selection without rescaling a curve",
+    "keywords": [
+      "SYN08",
+      "UYFAD",
+      "endpoint_selection"
+    ],
+    "when_to_use": "Conflict review found SYN08:4 same-date endpoints1730 and17300kg/ha.",
+    "guidance": "Resolve a conflicting endpoint from corroborating source reports without rescaling the entire growth curve.",
+    "background": "Selected the ownership-linked PULU17300kg/ha endpoint corroborated by17.3Mg/ha summary, retained raw alternative in comments and left other growth dates unchanged.",
+    "run_id": "23ab4d3779ce39628594296174fb7c66",
+    "outcome": "success"
+  }
+]
