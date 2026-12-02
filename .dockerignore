@@ -18,6 +18,7 @@ literature/
 runs/
 tests/
 active_learning/
+Answer_assess/
 
 .devcontainer/
 .github/
