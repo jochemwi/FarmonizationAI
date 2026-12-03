@@ -27,7 +27,8 @@ services:
       - ./input:/app/input:ro
       - ./workspace:/app/workspace
       - ./output:/app/output
-
+      - ${QA_PLAYBOOK_FILE:-/dev/null}:/app/qa_playbook.json:ro
+      
   # Builds the memory snapshot for one config
   snapshot:
     build: .
@@ -39,6 +40,7 @@ services:
       - CHROMA_DIR=/app/snapshot/chroma
     volumes:
       - ./src:/app/src:ro
+      - ${PLAYBOOK_FILE:-./src/memory/data/playbook.json}:/app/src/memory/data/playbook.json:ro
       - ./data:/app/data:ro
       - ./memory_snapshots/${CONFIG:-icasa}:/app/snapshot
 

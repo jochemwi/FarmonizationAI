@@ -16,3 +16,7 @@ memory_snapshots/
 literature/
 
 src/memory/data/chroma/
+
+active_learning/playbooks/
+active_learning/results/
+active_learning/data/chroma/

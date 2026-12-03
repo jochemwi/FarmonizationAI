@@ -3,18 +3,21 @@ include configs/$(CONFIG).env
 export CONFIG PLAYBOOK EMBEDDINGS
 
 clean:
-	sudo rm -rf output/* workspace/*
+	docker run --rm -v $(CURDIR)/output:/o -v $(CURDIR)/workspace:/w python:3.14-slim sh -c 'rm -rf /o/* /w/*'
 
 snapshot:
 	mkdir -p memory_snapshots/$(CONFIG)
 	docker compose build snapshot
 	docker compose run --rm snapshot
 
-ARCHIVE_DIR := runs/$(CONFIG)_$(shell date +%Y%m%d_%H%M%S)
+RUN_TAG := $(if $(STRATEGY),_$(STRATEGY)_r$(ROUND))
+ARCHIVE_DIR := runs/$(CONFIG)$(RUN_TAG)_$(shell date +%Y%m%d_%H%M%S)
 
 archive:
 	mkdir -p $(ARCHIVE_DIR)
 	cp -r output/submission output/run_info.json $(ARCHIVE_DIR)/
+	cp -r workspace $(ARCHIVE_DIR)/
+	python3 -c 'import json,sys; p,s,r=sys.argv[1:]; d=json.load(open(p)); d.update(strategy=s or None, round=int(r) if r else None); json.dump(d,open(p,"w"),indent=2)' $(ARCHIVE_DIR)/run_info.json "$(STRATEGY)" "$(ROUND)"
 	-cp output/questions.json output/playbook_proposals.json $(ARCHIVE_DIR)/
 	-cp memory_snapshots/$(CONFIG)/playbook.json $(ARCHIVE_DIR)/playbook_used.json
 	@echo "archived to $(ARCHIVE_DIR)"
