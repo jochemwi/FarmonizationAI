@@ -5,7 +5,7 @@ from pathlib import Path
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 
-DATA = Path(__file__).resolve().parents[1] / "input/noise_dataset/Family_Agmip/Global_Potato"
+DATA = Path(__file__).resolve().parents[1] / "input/noise_data"
 REF = re.compile(r"((?:experiments|soils|weather)/[^\s:;(),]+)(?:::?([^!;()]+)!([A-Z]+\d+(?::[A-Z]+\d+)?))?")
 MAX_CELLS = 300
 
