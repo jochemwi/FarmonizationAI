@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent
 RESULTS_FILE = ROOT / "results" / "results.jsonl"
 TRAIN_FILE = ROOT / "data" / "train.json"
 TEST_FILE = ROOT / "data" / "test.json"
+LESSONS_DIR = ROOT / "playbooks"
 
 STRATEGIES = ["random"]
 SELECTORS = {"random": random_baseline.select}
@@ -44,6 +45,9 @@ def main():
                     pool = [q for q in pool if q not in selected]
                     # learning step, option A for now: raw Q&A pairs
                     lessons += [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in selected]
+                LESSONS_DIR.mkdir(exist_ok=True)
+                lessons_file = LESSONS_DIR / f"{strategy}_rep{repeat}_r{round_nr}.json"
+                lessons_file.write_text(json.dumps(lessons, indent=2, ensure_ascii=False))
                 with ThreadPoolExecutor(WORKERS) as ex:
                     answers = list(ex.map(lambda item: score(item, lessons), test))
                 agree = sum(a["agreement"] == "agree" for a in answers) / len(answers)
