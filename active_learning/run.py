@@ -3,6 +3,7 @@
 import json
 import random
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
 
 from active_learning.answer import score
 from active_learning.strategies import random_baseline
@@ -15,9 +16,10 @@ TEST_FILE = ROOT / "data" / "test.json"
 STRATEGIES = ["random"]
 SELECTORS = {"random": random_baseline.select}
 BUDGET = 50  # expert answers per strategy
-ROUNDS = 1
+ROUNDS = 5
 REPEATS = 1
-TEST_LIMIT = 10  # None = all 178 test questions
+WORKERS = 8
+TEST_LIMIT = None  # None = all 178 test questions
 K = BUDGET // ROUNDS  # questions per round
 
 
@@ -42,7 +44,8 @@ def main():
                     pool = [q for q in pool if q not in selected]
                     # learning step, option A for now: raw Q&A pairs
                     lessons += [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in selected]
-                answers = [score(item, lessons) for item in test]
+                with ThreadPoolExecutor(WORKERS) as ex:
+                    answers = list(ex.map(lambda item: score(item, lessons), test))
                 agree = sum(a["agreement"] == "agree" for a in answers) / len(answers)
                 print(strategy, repeat, round_nr, f"score {agree:.2f}")
                 save_result({

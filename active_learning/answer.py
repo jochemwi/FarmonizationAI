@@ -4,6 +4,7 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
+from langfuse.langchain import CallbackHandler
 
 REPO = Path(__file__).resolve().parents[1]
 os.environ["CHROMA_DIR"] = str(REPO / "active_learning/data/chroma")
@@ -42,7 +43,8 @@ def answer(item, lessons):
               f"Question:\n{item['question']}\n\n"
               f"Location:\n{item['location']}\n\n"
               f"Source cells:\n{read_location(item['location'])}")
-    result = agent.invoke({"messages": [{"role": "user", "content": prompt}]})
+    result = agent.invoke({"messages": [{"role": "user", "content": prompt}]},
+                      config={"callbacks": [CallbackHandler()]})
     return result["messages"][-1].text
 
 
