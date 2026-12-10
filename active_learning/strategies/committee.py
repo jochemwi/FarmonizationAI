@@ -26,6 +26,15 @@ Several harmonization runs processed the same source data but disagree on one ta
 Ask the expert the one decision that would resolve this disagreement (for example a unit, a mapping or whether the value belongs here).
 Name the source locations, the experiments and the conflicting values. Do not answer the question yourself. Reply with the question only."""
 
+GT_DIR = Path.home() / "ground_truth/global_potato"
+
+ORACLE = """You are a domain expert in harmonizing agricultural field-trial data to the ICASA standard.
+Answer the question below using the verified target values. They are correct but incomplete:
+a value or experiment that is not listed is unknown, not wrong.
+If the verified values settle the question for some experiments only, answer for those and say the rest is unknown.
+Give your answer as a decision with a general rule (for example a unit, a conversion or a mapping) that also applies to other experiments.
+Do not list the verified values themselves.
+If the verified values settle nothing, reply only: UNKNOWN"""
 
 def clean(value):
     """Make values comparable: round numbers, keep dates and text as they are."""
@@ -38,7 +47,8 @@ def clean(value):
 def collect(run_dir):
     """For one run: {(experiment, table, column): values} and {(experiment, table): source locations}."""
     values, sources = defaultdict(set), defaultdict(set)
-    for path in Path(run_dir, "submission").glob("*.csv"):
+    folder = Path(run_dir, "submission") if Path(run_dir, "submission").is_dir() else Path(run_dir)
+    for path in folder.glob("*.csv"):
         if path.stem == "Dictionary":
             continue
         with path.open(newline="", encoding="utf-8-sig") as f:
@@ -91,6 +101,18 @@ def make_question(table, column, kind, items):
               f"Values per run:\n{examples}")
     return model.invoke([{"role": "system", "content": QUESTION},
                          {"role": "user", "content": prompt}]).text
+
+def oracle(question, table, column, items):
+    """Simulated expert: answer from the ground truth, or None when the ground truth does not cover it."""
+    gt, _ = collect(GT_DIR)
+    known = {d["experiment"]: sorted(gt[(d["experiment"], table, column)])
+             for d in items if (d["experiment"], table, column) in gt}
+    if not known:
+        return None
+    prompt = f"Question:\n{question}\n\nVerified target values for {table}.{column}:\n{json.dumps(known)}"
+    answer = model.invoke([{"role": "system", "content": ORACLE},
+                           {"role": "user", "content": prompt}]).text
+    return None if answer.strip() == "UNKNOWN" else answer
 
 
 if __name__ == "__main__":
