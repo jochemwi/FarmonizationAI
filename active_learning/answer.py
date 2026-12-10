@@ -18,11 +18,7 @@ from active_learning.cells import read_location
 from src.constants import MODEL_NAME, REASONING
 from src.memory.semantic_search import search
 from Answer_assess.src.assess import Assessor
-
-SYSTEM = """You are an expert in harmonizing agricultural field-trial data to the ICASA standard.
-Answer the question as the domain expert would. Use the source cells and the lessons.
-Use the search tool if you need processing rules.
-Reply with a clear decision first, then a short rationale (2-4 sentences)."""
+from active_learning.prompts import ANSWER
 
 model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0)
 assessor = Assessor()
@@ -35,7 +31,7 @@ def search_playbook(query: str) -> str:
     return "\n\n".join(f"{h['metadata']['title']}\n{h['metadata']['guidance']}" for h in hits)
 
 
-agent = create_agent(model, tools=[search_playbook], system_prompt=SYSTEM)
+agent = create_agent(model, tools=[search_playbook], system_prompt=ANSWER)
 
 
 def answer(item, lessons):
@@ -53,3 +49,5 @@ def score(item, lessons):
     result = assessor.assess(question=item["question"], ai_answer=ai_answer,
                              human_answer=item["human_answer"])
     return {"ID": item["ID"], "ai_answer": ai_answer, **result}
+
+search("playbook", "warm up")

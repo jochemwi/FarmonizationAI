@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 
 from src.constants import MODEL_NAME, REASONING
+from active_learning.prompts import ORACLE, QUESTION
 
 REPO = Path(__file__).resolve().parents[2]
 load_dotenv(REPO / ".env")
@@ -21,20 +22,7 @@ EXPERIMENT = re.compile(r"[A-Z]{4}\d{4}|SYN\d\d")  # e.g. ANMG9901, CPLI0201
 SOURCE = re.compile(r"(?:experiments|soils|weather)/[^\s:;,()\"]+(?::[^!\s\"]+!(?:row \d+|[A-Z]+\d+(?::[A-Z]+\d+)?))?")
 SKIP = {"source_comments", "ai_comments"}
 
-QUESTION = """You write one question for a domain expert in harmonizing agricultural field-trial data to the ICASA standard.
-Several harmonization runs processed the same source data but disagree on one target column.
-Ask the expert the one decision that would resolve this disagreement (for example a unit, a mapping or whether the value belongs here).
-Name the source locations, the experiments and the conflicting values. Do not answer the question yourself. Reply with the question only."""
-
 GT_DIR = Path.home() / "ground_truth/global_potato"
-
-ORACLE = """You are a domain expert in harmonizing agricultural field-trial data to the ICASA standard.
-Answer the question below using the verified target values. They are correct but incomplete:
-a value or experiment that is not listed is unknown, not wrong.
-If the verified values settle the question for some experiments only, answer for those and say the rest is unknown.
-Give your answer as a decision with a general rule (for example a unit, a conversion or a mapping) that also applies to other experiments.
-Do not list the verified values themselves.
-If the verified values settle nothing, reply only: UNKNOWN"""
 
 def clean(value):
     """Make values comparable: round numbers, keep dates and text as they are."""
@@ -115,15 +103,15 @@ def oracle(question, table, column, items):
     return None if answer.strip() == "UNKNOWN" else answer
 
 def next_lessons(groups, k):
-    """Take the next k groups: ask a question about each, let the oracle answer. Abstained questions still cost budget."""
+    """Take groups until k are answered; an abstained question costs no budget."""
     asked, lessons = [], []
-    for (table, column, kind), items in groups[:k]:
+    while groups and len(lessons) < k:
+        (table, column, kind), items = groups.pop(0)
         question = make_question(table, column, kind, items)
         answer = oracle(question, table, column, items)
         asked.append({"target": f"{table}.{column}", "kind": kind, "question": question, "answer": answer})
         if answer:
             lessons.append(f"Q: {question}\nA: {answer}")
-    del groups[:k]
     return asked, lessons
 
 
