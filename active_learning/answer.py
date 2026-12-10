@@ -1,26 +1,27 @@
-"""Answer one test question with a fresh-context agent"""
+"""Answer one test question with a fresh-context agent, and score it with the Assessor."""
 
 import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from langfuse.langchain import CallbackHandler
 
 REPO = Path(__file__).resolve().parents[1]
-os.environ["CHROMA_DIR"] = str(REPO / "active_learning/data/chroma")
+os.environ["CHROMA_DIR"] = str(REPO / "active_learning/data/chroma")  # must be set before src.memory is imported
 load_dotenv(REPO / ".env")
 
 from langchain.agents import create_agent
 from langchain.chat_models import init_chat_model
 from langchain.tools import tool
+from langfuse.langchain import CallbackHandler
 
 from active_learning.cells import read_location
+from active_learning.prompts import ANSWER
+from Answer_assess.src.assess import Assessor
 from src.constants import MODEL_NAME, REASONING
 from src.memory.semantic_search import search
-from Answer_assess.src.assess import Assessor
-from active_learning.prompts import ANSWER
 
-model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0)
+model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0,
+                        timeout=120, max_retries=3)
 assessor = Assessor()
 
 
@@ -35,19 +36,24 @@ agent = create_agent(model, tools=[search_playbook], system_prompt=ANSWER)
 
 
 def answer(item, lessons):
-    prompt = (f"Lessons:\n{chr(10).join(lessons) or '(none yet)'}\n\n"
+    """The agent's answer to one test question, given the lessons learned so far."""
+    lesson_text = "\n\n".join(lessons) or "(none yet)"
+    prompt = (f"Lessons:\n{lesson_text}\n\n"
               f"Question:\n{item['question']}\n\n"
               f"Location:\n{item['location']}\n\n"
               f"Source cells:\n{read_location(item['location'])}")
     result = agent.invoke({"messages": [{"role": "user", "content": prompt}]},
-                      config={"callbacks": [CallbackHandler()]})
+                          config={"callbacks": [CallbackHandler()]})
     return result["messages"][-1].text
 
 
 def score(item, lessons):
+    """Answer one test question and let the Assessor judge it against the human answer."""
     ai_answer = answer(item, lessons)
     result = assessor.assess(question=item["question"], ai_answer=ai_answer,
                              human_answer=item["human_answer"])
     return {"ID": item["ID"], "ai_answer": ai_answer, **result}
 
+
+# Load the embedding model once, before run.py starts answering in parallel threads.
 search("playbook", "warm up")

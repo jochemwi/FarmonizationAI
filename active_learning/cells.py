@@ -12,6 +12,9 @@ MAX_CELLS = 300
 def workbook(path):
     return load_workbook(path, read_only=True, data_only=True)
 
+def show(value):
+    """A cell value as text: dates as YYYY-MM-DD, everything else as Python shows it."""
+    return value.date().isoformat() if hasattr(value, "date") else repr(value)
 
 def read_range(file, sheet, rng):
     min_col, min_row, max_col, max_row = range_boundaries(rng)
@@ -20,13 +23,13 @@ def read_range(file, sheet, rng):
         if len(wb.sheetnames) != 1:
             return f"(sheet {sheet!r} not found; sheets: {wb.sheetnames})"
         sheet = wb.sheetnames[0]
+    # a range of 1-3 cells often lacks its header or context: read 2 extra rows
     if (max_row - min_row + 1) * (max_col - min_col + 1) <= 3:
         max_row += 2
     lines, count = [], 0
     for row in wb[sheet].iter_rows(min_row=min_row, max_row=max_row,
                                                min_col=min_col, max_col=max_col):
-        cells = [f"{c.coordinate}={c.value.date().isoformat() if hasattr(c.value, 'date') else repr(c.value)}"
-                 for c in row if c.value is not None]
+        cells = [f"{c.coordinate}={show(c.value)}" for c in row if c.value is not None]
         count += len(cells)
         if cells:
             lines.append(" | ".join(cells))
