@@ -14,7 +14,8 @@ from langchain.messages import AnyMessage, HumanMessage, SystemMessage, ToolMess
 from langgraph.graph import StateGraph, START, END
 
 from src.tools.tools import bash, log_question
-from src.constants import FILL_API, SUBMISSION_DIR, VALIDATE_ARGS, VALIDATE_CMD, MAX_VAL_ROUNDS, EMPTY_TABLE_REVIEW_ROUNDS, MODEL_NAME, REASONING
+from src.constants import FILL_API, SUBMISSION_DIR, VALIDATE_ARGS, MAX_VAL_ROUNDS, EMPTY_TABLE_REVIEW_ROUNDS, MODEL_NAME, REASONING
+from src.prompt import DISCOVERY, SYSTEM, validation_nudge
 
 # load API keys from .env
 load_dotenv()
@@ -35,12 +36,12 @@ class HarnessState(TypedDict):
 
 # Nodes
 def llm_call(state: HarnessState):
-    system = SystemMessage(content="You are a helpful data assistant. Working directory is /app. Source data: /app/input/, target schema and validator: /app/data/, write intermediates to /app/workspace/, final output to /app/output/. Use absolute paths.")
+    system = SystemMessage(content=SYSTEM)
 
     # inject tree discovery as first turn if not already done
     messages = state["messages"]
     if state.get("llm_calls", 0) == 0:
-        messages = [HumanMessage(content="Run: find /app -maxdepth 3 | sort")] + messages
+        messages = [HumanMessage(content=DISCOVERY)] + messages
     
     return {
         "messages": [model_with_tools.invoke([system] + messages)],
@@ -107,20 +108,7 @@ def validate_node(state: HarnessState):
         v["outcome"] = "nudged"
     update = {"validation": v, "validation_rounds": rounds}
     if v["outcome"] == "nudged":
-        update["messages"] = [HumanMessage(content=f"""You stopped, but the package is not confirmed complete yet. The official validator result is: {v['status']}.
-
-Validator output:
-{v['message']}
-
-Tables with a header but no data rows: {v['empty_tables']}
-
-- For every empty table, check the source data in /app/input for matching data, including the cell comments of every workbook, not only the cell values. If there is matching source data, build the table from it. If there is none, leave it empty and list the table, the workbook, the cell and the comment text you checked in /app/workspace/empty_table_review.md.
-- Fix reference errors (an ID used in one table but not defined in another) by building the table that defines the ID from the source data. Never fix them by deleting rows or inventing placeholder rows.
-- If the validator rejects parent records that no plot-season context uses, fix it by building the missing plot-season context from the source data. Never fix it by deleting the parent records.
-- Never delete or skip source rows just to make the validator pass.
-- After your last change, run the official validator and fix every error before you finish:
-  {VALIDATE_CMD}
-- Never call bash with an empty command.""")]
+        update["messages"] = [HumanMessage(content=validation_nudge(v))]
     return update
 
 def should_continue(state: HarnessState) -> Literal["tool_node", "validate_node"]:

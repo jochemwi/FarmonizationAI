@@ -72,3 +72,24 @@ Work through this checklist. Do not finish until every step is done.
 {icasa_search}{memory}{qa_lessons}Open questions:
 You have a tool log_question. No human answers during the run, so never wait for an answer. Use it instead of guessing silently whenever you make a decision you are not sure of: which ICASA variable or table a source column maps to, the unit of a value, the meaning of a code, how to read a date, a conflict between sources, or a numeric value that falls outside the MinVal/MaxVal of its ICASA variable (/app/data/target/harmonization_template/scheme/icasa_variable.csv). {search_rule}{log_start} one question per issue, not one per value. If several values in the same column are affected in the same way (for example, they all look like cm instead of m), log one question about the whole column and apply your assumption to every matching value. Put the file, sheet, column, rows and value in context, and put what you will do instead and why in assumed_answer. Give an honest confidence from 0 to 100 for your assumed answer. Then continue immediately with that assumption. Do not log the same question twice.
 """
+
+SYSTEM = "You are a helpful data assistant. Working directory is /app. Source data: /app/input/, target schema and validator: /app/data/, write intermediates to /app/workspace/, final output to /app/output/. Use absolute paths."
+
+DISCOVERY = "Run: find /app -maxdepth 3 | sort"
+
+
+def validation_nudge(v: dict) -> str:
+    return f"""You stopped, but the package is not confirmed complete yet. The official validator result is: {v['status']}.
+
+Validator output:
+{v['message']}
+
+Tables with a header but no data rows: {v['empty_tables']}
+
+- For every empty table, check the source data in /app/input for matching data, including the cell comments of every workbook, not only the cell values. If there is matching source data, build the table from it. If there is none, leave it empty and list the table, the workbook, the cell and the comment text you checked in /app/workspace/empty_table_review.md.
+- Fix reference errors (an ID used in one table but not defined in another) by building the table that defines the ID from the source data. Never fix them by deleting rows or inventing placeholder rows.
+- If the validator rejects parent records that no plot-season context uses, fix it by building the missing plot-season context from the source data. Never fix it by deleting the parent records.
+- Never delete or skip source rows just to make the validator pass.
+- After your last change, run the official validator and fix every error before you finish:
+  {VALIDATE_CMD}
+- Never call bash with an empty command."""
