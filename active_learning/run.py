@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from active_learning.answer import score
 from active_learning.strategies import random_baseline
+from active_learning.strategies import committee
 
 ROOT = Path(__file__).resolve().parent
 RESULTS_FILE = ROOT / "results" / "results.jsonl"
@@ -15,6 +16,7 @@ TEST_FILE = ROOT / "data" / "test.json"
 LESSONS_DIR = ROOT / "playbooks"
 
 STRATEGIES = ["random"]
+COMMITTEE_RUNS = []
 SELECTORS = {"random": random_baseline.select}
 BUDGET = 50  # expert answers per strategy
 ROUNDS = 5
@@ -38,13 +40,18 @@ def main():
             pool = list(train)
             rng = random.Random(repeat)
             lessons = []
+            if strategy == "committee":
+                groups = committee.group(committee.disagreements(COMMITTEE_RUNS))
             for round_nr in range(ROUNDS + 1):  # round 0 = no lessons yet
                 selected = []
                 if round_nr > 0:
-                    selected = SELECTORS[strategy](pool, K, rng)
-                    pool = [q for q in pool if q not in selected]
-                    # learning step, option A for now: raw Q&A pairs
-                    lessons += [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in selected]
+                    if strategy == "committee":
+                        selected, new = committee.next_lessons(groups, K)
+                    else:
+                        selected = SELECTORS[strategy](pool, K, rng)
+                        pool = [q for q in pool if q not in selected]
+                        new = [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in selected]
+                    lessons += new
                 LESSONS_DIR.mkdir(exist_ok=True)
                 lessons_file = LESSONS_DIR / f"{strategy}_rep{repeat}_r{round_nr}.json"
                 lessons_file.write_text(json.dumps(lessons, indent=2, ensure_ascii=False))

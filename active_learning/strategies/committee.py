@@ -114,6 +114,18 @@ def oracle(question, table, column, items):
                            {"role": "user", "content": prompt}]).text
     return None if answer.strip() == "UNKNOWN" else answer
 
+def next_lessons(groups, k):
+    """Take the next k groups: ask a question about each, let the oracle answer. Abstained questions still cost budget."""
+    asked, lessons = [], []
+    for (table, column, kind), items in groups[:k]:
+        question = make_question(table, column, kind, items)
+        answer = oracle(question, table, column, items)
+        asked.append({"target": f"{table}.{column}", "kind": kind, "question": question, "answer": answer})
+        if answer:
+            lessons.append(f"Q: {question}\nA: {answer}")
+    del groups[:k]
+    return asked, lessons
+
 
 if __name__ == "__main__":
     groups = group(disagreements(sys.argv[1:]))
