@@ -1,4 +1,4 @@
-"""Learning curves and area under the learning curve (ACL)"""
+"""Learning curves and area under the learning curve (ALC)"""
 
 import json
 import sys

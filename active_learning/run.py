@@ -44,18 +44,18 @@ def main():
             if strategy == "self_eval":
                 queue = self_eval.logged_questions(CONFIG_RUNS)
             for round_nr in range(ROUNDS + 1):  # round 0 = no lessons yet
-                selected = []
+                asked = []
                 if round_nr > 0:
                     if strategy == "committee":
-                        selected, new = committee.next_lessons(groups, K)
+                        asked, new = committee.next_lessons(groups, K)
                     elif strategy == "farmanizer":
-                        selected, new = farmanizer.next_lessons(train, K, rng)
+                        asked, new = farmanizer.next_lessons(train, K, rng)
                     elif strategy == "self_eval":
-                        selected, new = self_eval.next_lessons(queue, K)
+                        asked, new = self_eval.next_lessons(queue, K)
                     else:
-                        selected = SELECTORS[strategy](pool, K, rng)
-                        pool = [q for q in pool if q not in selected]
-                        new = [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in selected]
+                        asked = SELECTORS[strategy](pool, K, rng)
+                        pool = [q for q in pool if q not in asked]
+                        new = [f"Q: {train[q]['question']}\nA: {train[q]['human_answer']}" for q in asked]
                     lessons += new
                 LESSONS_DIR.mkdir(exist_ok=True)
                 lessons_file = LESSONS_DIR / f"{strategy}_rep{repeat}_r{round_nr}.json"
@@ -70,7 +70,7 @@ def main():
                     "round": round_nr,
                     "answers_used": len(lessons),
                     "score": agree,
-                    "questions": selected,
+                    "questions": asked,
                     "answers": answers,
                 })
 
