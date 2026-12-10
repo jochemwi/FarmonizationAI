@@ -43,12 +43,13 @@ def bash(command: str, description: str) -> str:
         return f"error: {e}"
 
 @tool
-def log_question(question: str, context: str, assumed_answer: str) -> str:
+def log_question(question: str, context: str, assumed_answer: str, confidence: int) -> str:
     """Record a question for the human to review after the run. Nobody answers during the run.
 
     question: what you would ask, in one or two sentences.
     context: file, sheet, column and rows, the value, and the target table and variable concerned.
     assumed_answer: what you will do instead, and why.
+    confidence: how sure you are that your assumed answer is right, from 0 (a guess) to 100 (certain).
     """
     path = Path(os.environ.get("QUESTIONS_FILE", "/app/output/questions.json"))
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +63,7 @@ def log_question(question: str, context: str, assumed_answer: str) -> str:
         "question": question,
         "context": context,
         "assumed_answer": assumed_answer,
+        "confidence": confidence,
     })
 
     tmp = path.with_suffix(".tmp")
