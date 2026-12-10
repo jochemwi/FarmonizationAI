@@ -1,4 +1,4 @@
-"""Active-learning experiment: runs every selection strategy with the same answer budget."""
+"""Active-learning experiment: runs every strategy with the same answer budget."""
 
 import json
 import random
@@ -6,8 +6,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from active_learning.answer import score
-from active_learning.strategies import random_baseline
-from active_learning.strategies import committee
+from active_learning.strategies import random_baseline, committee, farmanizer
 
 ROOT = Path(__file__).resolve().parent
 RESULTS_FILE = ROOT / "results" / "results.jsonl"
@@ -15,8 +14,8 @@ TRAIN_FILE = ROOT / "data" / "train.json"
 TEST_FILE = ROOT / "data" / "test.json"
 LESSONS_DIR = ROOT / "playbooks"
 
-STRATEGIES = ["random"]
-COMMITTEE_RUNS = []
+STRATEGIES = ["random"]  # "random", "committee", "farmanizer"
+COMMITTEE_RUNS = []  # run folders of the configs, e.g. ["runs/icasa_...", "runs/icasa_playbook_..."]
 SELECTORS = {"random": random_baseline.select}
 BUDGET = 50  # expert answers per strategy
 ROUNDS = 5
@@ -47,6 +46,8 @@ def main():
                 if round_nr > 0:
                     if strategy == "committee":
                         selected, new = committee.next_lessons(groups, K)
+                    elif strategy == "farmanizer":
+                        selected, new = farmanizer.next_lessons(train, K, rng)
                     else:
                         selected = SELECTORS[strategy](pool, K, rng)
                         pool = [q for q in pool if q not in selected]
