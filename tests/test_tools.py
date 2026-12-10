@@ -41,7 +41,7 @@ def test_log_question_appends_entries(tmp_path, monkeypatch):
     monkeypatch.setenv("QUESTIONS_FILE", str(f))
     monkeypatch.setenv("RUN_ID", "run123")
 
-    args = {"question": "Is SLLB in cm?", "context": "SYN09 / Soil / SLLB", "assumed_answer": "cm, convert to m"}
+    args = {"question": "Is SLLB in cm?", "context": "SYN09 / Soil / SLLB", "assumed_answer": "cm, convert to m", "confidence": 40}
     first = log_question.invoke(args)
     log_question.invoke({**args, "question": "Second question"})
 
@@ -50,3 +50,4 @@ def test_log_question_appends_entries(tmp_path, monkeypatch):
     assert entries[0]["run_id"] == "run123"
     assert entries[0]["assumed_answer"] == "cm, convert to m"
     assert "No answer will come" in first
+    assert entries[0]["confidence"] == 40

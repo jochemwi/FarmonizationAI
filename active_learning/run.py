@@ -6,7 +6,7 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from active_learning.answer import score
-from active_learning.strategies import random_baseline, committee, farmanizer
+from active_learning.strategies import random_baseline, committee, farmanizer, self_eval
 
 ROOT = Path(__file__).resolve().parent
 RESULTS_FILE = ROOT / "results" / "results.jsonl"
@@ -14,8 +14,8 @@ TRAIN_FILE = ROOT / "data" / "train.json"
 TEST_FILE = ROOT / "data" / "test.json"
 LESSONS_DIR = ROOT / "playbooks"
 
-STRATEGIES = ["random"]  # "random", "committee", "farmanizer"
-COMMITTEE_RUNS = []  # run folders of the configs, e.g. ["runs/icasa_...", "runs/icasa_playbook_..."]
+STRATEGIES = ["random"]  # "random", "committee", "farmanizer", "self_eval"
+CONFIG_RUNS = []  # harness runs of the configs (Global Potato), used by committee and self_eval
 SELECTORS = {"random": random_baseline.select}
 BUDGET = 50  # expert answers per strategy
 ROUNDS = 5
@@ -40,7 +40,9 @@ def main():
             rng = random.Random(repeat)
             lessons = []
             if strategy == "committee":
-                groups = committee.group(committee.disagreements(COMMITTEE_RUNS))
+                groups = committee.group(committee.disagreements(CONFIG_RUNS))
+            if strategy == "self_eval":
+                queue = self_eval.logged_questions(CONFIG_RUNS)
             for round_nr in range(ROUNDS + 1):  # round 0 = no lessons yet
                 selected = []
                 if round_nr > 0:
@@ -48,6 +50,8 @@ def main():
                         selected, new = committee.next_lessons(groups, K)
                     elif strategy == "farmanizer":
                         selected, new = farmanizer.next_lessons(train, K, rng)
+                    elif strategy == "self_eval":
+                        selected, new = self_eval.next_lessons(queue, K)
                     else:
                         selected = SELECTORS[strategy](pool, K, rng)
                         pool = [q for q in pool if q not in selected]
