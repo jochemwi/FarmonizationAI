@@ -21,7 +21,8 @@ from src.prompt import DISCOVERY, SYSTEM, validation_nudge
 load_dotenv()
 
 # Setup
-model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0)
+model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0,
+                        timeout=600, max_retries=3)
 # Tools
 tools = [bash, log_question] 
 tools_by_name = {t.name: t for t in tools}
