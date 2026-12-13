@@ -12,17 +12,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from langchain.chat_models import init_chat_model
 
+from active_learning.constants import GT_DIR, MAX_RETRIES, REPO, TIMEOUT_S
 from active_learning.prompts import ORACLE
 from src.constants import MODEL_NAME, REASONING
 
-REPO = Path(__file__).resolve().parents[1]
 load_dotenv(REPO / ".env")
 
-# Same model and settings as the harness. A lost connection fails after 2 minutes and is retried.
+# Same model and settings as the harness. A lost connection fails after TIMEOUT_S and is retried.
 model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0,
-                        timeout=120, max_retries=3)
+                        timeout=TIMEOUT_S, max_retries=MAX_RETRIES)
 
-GT_DIR = Path.home() / "ground_truth/global_potato"  # outside the repo, so the harness can never see it
 EXPERIMENT = re.compile(r"[A-Z]{4}\d{4}|SYN\d\d")  # experiment code inside an ID, e.g. ANMG9901, CPLI0201
 SOURCE = re.compile(r"(?:experiments|soils|weather)/[^\s:;,()\"]+(?::[^!\s\"]+!(?:row \d+|[A-Z]+\d+(?::[A-Z]+\d+)?))?")
 SKIP = {"source_comments", "ai_comments"}  # free text, not data

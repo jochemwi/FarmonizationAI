@@ -5,12 +5,11 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from active_learning.oracle import REPO, ask_oracle, collect, known_values, model
+from active_learning.constants import ICASA_CSV, SOURCE_DATA
+from active_learning.oracle import ask_oracle, collect, known_values, model
 from active_learning.prompts import QUESTION
 
-ICASA = {r["Variable_Name"]: r for r in csv.DictReader(
-    open(REPO / "data/target/harmonization_template/scheme/icasa_variable.csv", encoding="utf-8-sig"))}
-
+ICASA = {r["Variable_Name"]: r for r in csv.DictReader(open(ICASA_CSV, encoding="utf-8-sig"))}
 
 def disagreements(run_dirs):
     """Every (experiment, table, column) where the runs do not give the same values."""
@@ -22,7 +21,7 @@ def disagreements(run_dirs):
         if len({tuple(v) for v in per_run.values()}) > 1:
             experiment, table, column = key
             where = set().union(*(sources.get((experiment, table), set()) for _, sources in runs.values()))
-            if not where and (REPO / f"input/noise_data/experiments/{experiment}.xlsx").exists():
+            if not where and (SOURCE_DATA / f"experiments/{experiment}.xlsx").exists():
                 where = {f"experiments/{experiment}.xlsx"}  # no run cited a row: fall back to the workbook
             found.append({"experiment": experiment, "table": table, "column": column,
                           "values": per_run, "sources": sorted(where)[:5]})

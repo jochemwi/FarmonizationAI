@@ -1,13 +1,12 @@
 """Read the source cells that a question's `location` points to."""
 import re
-from pathlib import Path
 
 from openpyxl import load_workbook
 from openpyxl.utils.cell import range_boundaries
 
-DATA = Path(__file__).resolve().parents[1] / "input/noise_data"
+from active_learning.constants import MAX_CELLS, SOURCE_DATA
+
 REF = re.compile(r"((?:experiments|soils|weather)/[^\s:;(),]+)(?:::?([^!;()]+)!([A-Z]+\d+(?::[A-Z]+\d+)?))?")
-MAX_CELLS = 300
 
 def workbook(path):
     return load_workbook(path, read_only=True, data_only=True)
@@ -42,7 +41,7 @@ def read_range(file, sheet, rng):
 def read_location(location):
     parts = []
     for path, sheet, rng in REF.findall(location):
-        file = DATA / path
+        file = SOURCE_DATA / path
         if not file.exists():
             parts.append(f"## {path}\n(file not found)")
         elif file.suffix == ".xlsx" and sheet and rng:

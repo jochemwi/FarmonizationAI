@@ -5,7 +5,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-RESULTS_FILE = Path(__file__).resolve().parent / "results" / "results.jsonl"
+from active_learning.constants import RESULTS_FILE
 
 def alc(points: list[tuple[int, float]]) -> float:
     """Average test score over the curve; points are (answers_used, score) pairs."""
