@@ -1,12 +1,12 @@
 """Answer one test question with a fresh-context agent, and score it with the Assessor."""
 
 import os
-from pathlib import Path
 
 from dotenv import load_dotenv
 
-REPO = Path(__file__).resolve().parents[1]
-os.environ["CHROMA_DIR"] = str(REPO / "active_learning/data/chroma")  # must be set before src.memory is imported
+from active_learning.constants import MAX_RETRIES, PROCESSING_PLAYBOOK_INDEX, REPO, TIMEOUT_S
+
+os.environ["CHROMA_DIR"] = str(PROCESSING_PLAYBOOK_INDEX)  # must be set before src.memory is imported
 load_dotenv(REPO / ".env")
 
 from langchain.agents import create_agent
@@ -21,7 +21,7 @@ from src.constants import MODEL_NAME, REASONING
 from src.memory.semantic_search import search
 
 model = init_chat_model(MODEL_NAME, reasoning=REASONING, use_responses_api=True, temperature=0,
-                        timeout=120, max_retries=3)
+                        timeout=TIMEOUT_S, max_retries=MAX_RETRIES)
 assessor = Assessor()
 
 

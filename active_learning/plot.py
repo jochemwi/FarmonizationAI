@@ -13,7 +13,8 @@ import matplotlib.pyplot as plt
 
 from active_learning.metrics import alc, load_curves
 
-RESULTS_DIR = Path(__file__).resolve().parent / "results"
+from active_learning.constants import RESULTS_DIR
+
 OUTPUT = RESULTS_DIR / "learning_curves.png"
 
 # Fixed colour and marker per strategy, so a strategy looks the same in every figure.

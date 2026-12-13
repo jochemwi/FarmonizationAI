@@ -1,28 +1,15 @@
-"""Active-learning experiment: runs every strategy with the same answer budget."""
+"""Active-learning experiment: runs every strategy with the same answer budget"""
 
 import json
 import random
-from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 from active_learning.answer import score
+from active_learning.constants import (BUDGET, CONFIG_RUNS, K, LESSONS_DIR, REPEATS, RESULTS_FILE, ROUNDS,
+                                       STRATEGIES, TEST_FILE, TEST_LIMIT, TRAIN_FILE, WORKERS)
 from active_learning.strategies import random_baseline, committee, farmanizer, self_eval
 
-ROOT = Path(__file__).resolve().parent
-RESULTS_FILE = ROOT / "results" / "results.jsonl"
-TRAIN_FILE = ROOT / "data" / "train.json"
-TEST_FILE = ROOT / "data" / "test.json"
-LESSONS_DIR = ROOT / "playbooks"
-
-STRATEGIES = ["random"]  # "random", "committee", "farmanizer", "self_eval"
-CONFIG_RUNS = []  # harness runs of the configs (Global Potato), used by committee and self_eval
-SELECTORS = {"random": random_baseline.select}
-BUDGET = 50  # expert answers per strategy
-ROUNDS = 5
-REPEATS = 1
-WORKERS = 8
-TEST_LIMIT = None  # None = all 178 test questions
-K = BUDGET // ROUNDS  # questions per round
+SELECTORS = {"random": random_baseline.select}  # selection strategies: pick from the train pool
 
 
 def save_result(record):
